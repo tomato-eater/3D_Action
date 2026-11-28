@@ -36,22 +36,23 @@ namespace Playable.Player
 
             timer = 0;
             JudgeJustAvoid = 0.01f;
-            startPos = _controller.MyTransform.position;
+            startPos = _controller.transform.position;
 
             //移動方向と量を求める
             var moveValue = SInputSystem.Instance.MoveValue;
             if (moveValue != Vector2.zero)
             {
                 var forward = _controller.CameraForward();
-                targetPos = (forward * moveValue.y + _controller.cameraTrans.right * moveValue.x).normalized * _controller.CharData.AvoidDistance;
+                targetPos = (forward * moveValue.y + _controller.CameraTrans.right * moveValue.x).normalized * _controller.CharData.AvoidDistance;
             }
             else
             {
-                targetPos = -_controller.MyTransform.forward * _controller.CharData.AvoidDistance;
+                targetPos = -_controller.transform.forward * _controller.CharData.AvoidDistance;
             }
             targetPos = startPos + targetPos;
 
-            _controller.Controller.radius *= 2f;
+            //コライダーサイズを拡張
+            _controller.Controller.radius *= _controller.CharData.AvoidCollSizeMag;
         }
 
         public override void Update()
@@ -67,7 +68,7 @@ namespace Playable.Player
             Vector3 idealPos = Vector3.Lerp(startPos, targetPos, JudgeJustAvoid);
 
             //差分を計算
-            Vector3 moveVelocity = idealPos - _controller.MyTransform.position;
+            Vector3 moveVelocity = idealPos - _controller.transform.position;
             //移動
             _controller.Controller.Move(moveVelocity);
 
@@ -83,7 +84,6 @@ namespace Playable.Player
             var moveSpeed = new Vector3(_controller.Controller.velocity.x, 0, _controller.Controller.velocity.z).magnitude;
             if (moveSpeed == 0)
             {
-                _controller.Controller.radius /= 2f;
                 _controller.ChangeState(_controller.Idle);
                 return;
             }
@@ -94,6 +94,8 @@ namespace Playable.Player
             //回避入力ができるようにする
             SInputSystem.Instance.AvoidActive(true);
             JudgeJustAvoid = 1;
+            //コライダーサイズを戻す
+            _controller.Controller.radius /= _controller.CharData.AvoidCollSizeMag;
         }
     }
 }

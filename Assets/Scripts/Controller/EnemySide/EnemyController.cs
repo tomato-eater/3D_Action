@@ -1,9 +1,9 @@
+using Cysharp.Threading.Tasks;
+using Interface;
+using System;
+using System.Threading;
 using UnityEngine;
 using UnityEngine.AI;
-using Interface;
-using Cysharp.Threading.Tasks;
-using System.Threading;
-using System;
 
 namespace Enemy
 {
@@ -25,6 +25,7 @@ namespace Enemy
         [SerializeField, Tooltip("徘徊範囲倍率"), Range(0.01f, 1.0f)] float walkArea = 0.75f;
         [SerializeField, Tooltip("見える距離")] float scouting;
         [SerializeField, Tooltip("索敵視野")] float angle;
+        [SerializeField, Tooltip("プレイヤー側のレイヤー")] LayerMask _playableMask;
 
         [Header("Refer")]
         [SerializeField, Tooltip("バトルエリア")] BattleArea battleArea;
@@ -34,7 +35,7 @@ namespace Enemy
         /// 標的の情報を見る
         /// playerSide ? Player側 : Enemy側   point　場所
         /// </summary>
-        public (bool playerSide, TargetPoint point) target;   
+        public (bool playerSide, TargetPoint point) _target;   
 
         [Header("Component")]
         [SerializeField] NavMeshAgent agent;
@@ -55,8 +56,6 @@ namespace Enemy
         /// <summary> 徘徊 </summary>
         public Loiter Loiter { get; private set; }
 
-        /// <summary> 発見 </summary>
-        public Discovery Discovery { get; private set; }
         /// <summary>
         /// 待機(隙)
         /// </summary>
@@ -88,6 +87,8 @@ namespace Enemy
         /// </summary>
         private bool _battle = false;
 
+        Collider[] _playableColl = new Collider[5];
+
         private void OnValidate()
         {
             agent = GetComponent<NavMeshAgent>();
@@ -99,11 +100,10 @@ namespace Enemy
             MyTransform = transform;
             if (!battleArea) MyTransform.parent.TryGetComponent<BattleArea>(out battleArea);
 
-            target = (false, null);
+            _target = (false, null);
 
             Idle = new Idle(this);
             Loiter = new Loiter(this);
-            Discovery = new Discovery(this);
 
             Wait = new Wait(this);
             Execution = new Execution(this);
@@ -129,22 +129,23 @@ namespace Enemy
         }
 
         /// <summary>
-        /// 発見したステートに切り替える(二重で発見しないように)
-        /// </summary>
-        public void BattleBegins()
-        {
-            if(State == Discovery || _battle) return;
-
-            ChangeState(Discovery);
-        }
-
-        /// <summary>
         /// 行動速度取得
         /// </summary>
         /// <returns>動けない ? 0 : timeScale </returns>
         public float ElapsedTime() => _stop ? 0 : Time.deltaTime;
 
-        public void BattleChanger(bool battle) => _battle = battle;
+        public void BattleChanger(bool battle)
+        {
+            _battle = battle;
+            if (battle)
+            {
+                ChangeState(Wait);
+            }
+            else
+            {
+                _target.point = null;
+            }
+        }
 
         /// <summary>
         /// 敵(Player)を探す
@@ -164,8 +165,13 @@ namespace Enemy
                 //範囲内なら
                 if (eAngle < angle * 0.5f)
                 {
-                    target = (true, Area.playerTarget);
+                    _target = (true, Area.playerTarget);
 
+                    battleArea.BattleStart();
+                    return true;
+                }
+                else if(_target.point)
+                {
                     battleArea.BattleStart();
                     return true;
                 }
@@ -174,13 +180,43 @@ namespace Enemy
         }
 
 
-        public void Damage(float damage, float speed, float time, Vector3 force)
+        public void Damage(int damage, float speed, float time, Transform attacker)
         {
             if (_hitStopToken != null) StopHitStop();
 
             _hitStopToken = new();
             HitStop(speed, time).Forget();
-            Debug.Log("とおった");
+            //範囲内で索敵
+
+            Physics.OverlapSphereNonAlloc(transform.position, scouting, _playableColl, _playableMask);
+
+            float minDir = float.MaxValue;
+            _target.playerSide = true;
+
+            //該当した敵を洗い出す
+            foreach (var enemy in _playableColl)
+            {
+                if (enemy == null) continue;
+
+                if (enemy.TryGetComponent<Playable.ActionControllerBase>(out var t))
+                {
+                    //距離を計算　最短を選択
+                    var toDir = (enemy.transform.position - transform.position).sqrMagnitude;
+                    if (toDir < minDir)
+                    {
+                        minDir = toDir;
+                        _target.point = t.AttackPoint;
+                    }
+                }
+            }
+
+            if (!_battle)
+            {
+                battleArea.BattleStart();
+            }
+
+
+            //ここでのけぞりStateに切り替えたり
         }
 
         public void BlowAway(float damage, Vector3 force)

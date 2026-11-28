@@ -89,6 +89,10 @@ public class SInputSystem : MonoBehaviour
         }
 
         Instance = this;
+
+        Cursor.visible = false;
+        Cursor.lockState = CursorLockMode.Locked;
+
         DontDestroyOnLoad(gameObject);
 
         TryGetComponent<PlayerInput>(out _playerInput);

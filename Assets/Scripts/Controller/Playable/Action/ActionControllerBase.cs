@@ -1,7 +1,7 @@
 using Cysharp.Threading.Tasks;
 using System.Collections.Generic;
 using System.Threading;
-using Unity.VisualScripting;
+using UI.HUD;
 using UnityEngine;
 
 namespace Playable
@@ -12,10 +12,15 @@ namespace Playable
     public abstract class ActionControllerBase : MonoBehaviour
     {
         [Header("Parameter")]
+        [SerializeField] string name;
+        [SerializeField] int maxHp;
+        
+        int hp;
+
         [SerializeField, Tooltip("武器データ(今はプレハブを直指定)")] protected GameObject _weaponData;
 
         [Header("Refer")]
-        [SerializeField, Tooltip("AttackPoint")] Transform _attackPoint;
+        [SerializeField, Tooltip("AttackPoint")] TargetPoint _attackPoint;
         [SerializeField, Tooltip("行いたい挙動")] List<ActionBase> _actions = new ();
         [SerializeField, Tooltip("武器の位置")] List<Transform> _weaponHolders = new ();
         [Tooltip("装備中の武器")] protected List<GameObject> _equippedWeapons = new ();
@@ -40,7 +45,7 @@ namespace Playable
         /// <summary>
         /// 読み取り専用　攻撃の基準点
         /// </summary>
-        public Transform AttackPoint => _attackPoint;
+        public TargetPoint AttackPoint => _attackPoint;
         /// <summary>
         /// 読み取り専用　アニメーター
         /// </summary>
@@ -78,6 +83,10 @@ namespace Playable
             }
         }
 
+        private void Awake()
+        {
+            hp = maxHp;
+        }
 
         private void OnDisable()
         {
@@ -94,6 +103,8 @@ namespace Playable
 
             foreach (var action in _actions)
                 action.Set(_animator);
+
+            HUDManager.Instance.HpManager.ChangeCharacter(name, maxHp, hp);
         }
 
         /// <summary>
@@ -145,6 +156,9 @@ namespace Playable
 
             weapon.EndAttack();
         }
+
+        //-------------------------------------------攻撃を当てた時----------↓
+
         /// <summary>
         /// ホールド攻撃(アニメーションで呼び出し)
         /// </summary>
@@ -200,7 +214,19 @@ namespace Playable
                 MyAnimator.speed = 1;
             }
         }
+        
+        //-------------------------------------------攻撃を当てた時----------↑
 
+        internal bool Damage(int damage)
+        {
+            hp -= damage;
+
+
+            HUDManager.Instance.HpManager.ChangeHp(hp);
+
+            return hp <= 0;
+
+        }
 
 
 

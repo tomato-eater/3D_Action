@@ -33,12 +33,9 @@ namespace Playable.Alpha
                 _counterTrigger = false;
                 _isCounter = true;
                 MyAnimator.Play("CounterAttack");
-                return true;
             }
-            else if( _isCounter)
-                return true;
 
-            return false;
+            return _isCounter;
         }
 
         /// <summary>

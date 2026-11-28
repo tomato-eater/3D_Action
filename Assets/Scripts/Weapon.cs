@@ -88,8 +88,7 @@ namespace Playable
                 if (collider.TryGetComponent<Interface.IDamage>(out var target))
                 {
                     var st = _controller.HitStopMT.HitAniMagTime();
-                    target.Damage(50, st.speed, st.time, _controller.transform.position);
-                    Debug.Log("ヒットストップの時間を直接指定している");
+                    target.Damage(50, st.speed, st.time, _controller.transform);
                 }
             }
 
@@ -97,8 +96,6 @@ namespace Playable
             if (hitStop)
             {
                 _controller.StartHitStop();
-                Debug.Log("ヒットストップの時間を直接指定している");
-
             }
             _beforeOut = currentOut;
             _beforeIn = currentIn;

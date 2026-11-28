@@ -1,226 +1,124 @@
 using UnityEngine;
+using UnityEngine.UIElements;
 
-/// <summary>
-/// ƒJƒƒ‰§Œä
-/// </summary>
 public class CameraController : MonoBehaviour
 {
-    [Header("Parameter")]
-    [SerializeField, Tooltip("’Êí‚ÌƒJƒƒ‰‘¬“x x_‰¡² y_c²")]
-    Vector2 moveSpeed;
-    [SerializeField, Tooltip("ƒƒbƒNƒIƒ“‚ÌƒJƒƒ‰‘¬“x x_‰¡² y_c²")]
-    Vector2 targetSpeed;
-    [SerializeField, Tooltip("“§‚¯‚³‚¹‚½‚­‚È‚¢ƒŒƒCƒ„[")] 
-    LayerMask layerMask;
-    [SerializeField, Tooltip("ƒJƒƒ‰‚Ì‘å‚«‚³"), Range(0.01f, 0.5f)]
-    float cameraMargin;
-    [SerializeField, Tooltip("ƒWƒƒƒ“ƒv“™‚Ìc²‚ÌƒJƒƒ‰‚Ì’x‚³"), Range(0.01f, 1.0f)]
-    float smoothY;
-    [Space(10)]
-    [SerializeField, Tooltip("’Êí‚ÌƒJƒƒ‰‰Ò“­ŒÀŠE_c² x_’á‚³ y_‚‚³")] 
-    Vector2 normalLimitY;  
-    [SerializeField, Tooltip("’Êí‚Ì’–Ú“_‚Ì‚‚³ x_’á‚¢‚Æ‚« y_‚‚¢‚Æ‚«")]
-    Vector2 normalOffsetY;
-    [SerializeField, Tooltip("’Êí‚ÌƒJƒƒ‰‚Ì‰“‚³ x_‹ß‚¢‚Æ‚« y_‰“‚¢‚Æ‚«")]
-    Vector2 normalDisArea;
-    [SerializeField, Tooltip("ƒƒbƒNƒIƒ“‚©‚ç’Êíó‘Ô‚Ö‚ÌˆÚsŠÔ"), Range(0.01f, 1.0f)]
-    float duration;
-    [Space(10)]
-    [SerializeField, Tooltip("ƒƒbƒNƒIƒ“‚ÌˆÚ“®‘¬“x‚Ì’x‚³"), Range(0.01f, 0.5f)]
-    float smoothTime;
-    [SerializeField, Tooltip("ƒƒbƒNƒIƒ“‚Ì‰ñ“]‘¬“x‚Ì‘¬‚³"), Range(0.01f, 50f)]
-    float rotSpeed;
-    [SerializeField, Tooltip("ƒƒbƒNƒIƒ“‚Ì’–Ú“_‚Ì‚‚³"), Range(0.0f, 5.0f)] 
-    float targetDirY;
-    [SerializeField, Tooltip("ƒƒbƒNƒIƒ“‚ÌƒvƒŒƒCƒ„[‚Æ“G‚Ì‹——£w” x_‹ß‚¢‚Æ‚« y_‰“‚¢‚Æ‚«")]
-    Vector2 targetDirRad;
-    [SerializeField, Tooltip("ƒƒbƒNƒIƒ“‚ÌƒvƒŒƒCƒ„[‚ÆƒJƒƒ‰‚Ì‰“‚³ x_‹ß‚¢‚Æ‚« y_‰“‚¢‚Æ‚«")]
-    Vector2 targetDirZ;
-    [SerializeField, Tooltip("ƒƒbƒNƒIƒ“‚ÌƒJƒƒ‰‰Ò“­ŒÀŠE_‰¡² x_¶‘¤ y_‰E‘¤")]
-    Vector2 targetLimitX;
-    [SerializeField, Tooltip("ƒƒbƒNƒIƒ“‚ÌƒJƒƒ‰‰Ò“­ŒÀŠE_c² x_’á‚³ y_‚‚³")]
-    Vector2 targetLimitY;
 
-    [Header("Refer"), Tooltip("ƒvƒŒƒCƒ„[ƒRƒ“ƒgƒ[ƒ‰[")]
+    [Header("Parameter")]
+    [SerializeField, Tooltip("é€ã‘ã•ã›ãŸããªã„ãƒ¬ã‚¤ãƒ¤ãƒ¼")] LayerMask _layerMask;
+    [SerializeField, Tooltip("ã‚«ãƒ¡ãƒ©é€Ÿåº¦ x_æ¨ªè»¸ y_ç¸¦è»¸")] Vector2 _moveSpeed = new(15.0f, 15.0f);
+    [SerializeField, Tooltip("é«˜ã•ã®ç¨¼åƒç¯„å›² x_ä½ã• y_é«˜ã•")] Vector2 _limitArea = new Vector2(-75, 80);
+    [SerializeField, Tooltip("ã‚«ãƒ¡ãƒ©ã‚’ãšã‚‰ã™å‰²åˆ ä½ã„æ–¹"), Range(0.0f, 1.0f)] float _minDodge = 0.1f;
+    [SerializeField, Tooltip("ã‚«ãƒ¡ãƒ©ã‚’ãšã‚‰ã™å‰²åˆ é«˜ã„æ–¹"), Range(0.0f, 1.0f)] float _maxDodge = 0.65f;
+
+    [SerializeField, Tooltip("ã‚«ãƒ¡ãƒ©ã®è·é›¢"), Min(0)] float _distance = 3.0f;
+    [SerializeField, Tooltip("æ³¨ç›®ç‚¹ã®é«˜ã•")] float _height = 1.8f;
+
+
+
+    [Header("Refer"), Tooltip("ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©ãƒ¼")]
     [SerializeField] Playable.Player.PlayerController player;
 
-    Transform MyTransform;
-    float yaw;  //‰¡²
-    float pitch;//c²
-    float targetYaw;
-    float targetPitch;
-    Vector3 cameraVelocity;
-    bool lockOn = false;
-    float currentFollowY;
-    float followVelocityY;
 
-    float timer = 0;
-    Vector3 lockPos;
-    Quaternion lockRot;
 
-    private void Start()
+
+    float yaw;  //æ¨ªè»¸
+    float pitch;//ç¸¦è»¸
+
+    float currentTargetY = 0.0f;   //ç¾åœ¨ã®æ³¨ç›®ç‚¹ã®é«˜ã• ã‚¸ãƒ£ãƒ³ãƒ—ãªã©ã«ã‚ˆã‚‹ä¸Šä¸‹ã‚’ãªã ã‚‰ã‹ã«
+    float moveVelocityY = 0.0f;    //é«˜ã•èª¿ç¯€ä¸­ã®é€Ÿåº¦ä¿ç®¡ç”¨
+
+    float currentDistance = 0.0f;   //ã‚«ãƒ¡ãƒ©ã®è·é›¢
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
     {
-        if(!player)
+
+        if (!player)
         {
-            Debug.LogError("ƒJƒƒ‰‚Å–¢Š„“–—L‚è");
+            Debug.LogError("ã‚«ãƒ¡ãƒ©ã§æœªå‰²å½“æœ‰ã‚Š");
         }
 
-        MyTransform = transform;
-        yaw = MyTransform.eulerAngles.y;
-        pitch = MyTransform.eulerAngles.x;
+        yaw = transform.eulerAngles.y;
+        pitch = transform.eulerAngles.x;
         if (pitch > 180)
         {
             pitch -= 360.0f;
         }
+
+        currentDistance = _distance;
     }
 
-    //Update‚ÌÅŒã‚É’Ê‚é
-    private void LateUpdate()
+    float tetes;
+
+    // Update is called once per frame
+    void LateUpdate()
     {
         Vector3 pos = Vector3.zero;
         Quaternion rot = Quaternion.identity;
-        //’Êí
-        if (!player.target)
-        {
-            UsuallyMode(ref pos, ref rot);
-        }
-        //ƒƒbƒNƒIƒ“
-        else
-        {
-            LockMode(ref pos, ref rot);
-        }
-        //ÅIŒ‹‰Ê‚ğXV
-        MyTransform.SetPositionAndRotation(pos, rot);
+
+        NormalMode(ref pos, ref rot);
+
+        transform.SetPositionAndRotation(pos, rot);
     }
 
     /// <summary>
-    /// ƒJƒƒ‰‚ÌˆÚ“®
+    /// é€ã‘é˜²æ­¢
     /// </summary>
-    /// <param name="yaw">‰¡²</param>
-    /// <param name="pitch">c²</param>
-    /// <param name="speed">‘¬“x</param>
-    void CameraMove(ref float yaw, ref float pitch, Vector2 speed)
+    /// <param name="player">å§‹ç‚¹</param>
+    /// <param name="dir">çµ‚ç‚¹</param>
+    /// <returns>æœ€çµ‚çš„ãªã‚«ãƒ¡ãƒ©ã®è·é›¢</returns>
+    float AntiSeeThrough(Vector3 player, Vector3 dir, float maxDis)
     {
-        var move = SInputSystem.Instance.CameraMove;
-        yaw += move.x * speed.x * player.ElapsedTime();
-        pitch += move.y * speed.y * player.ElapsedTime();
+        float cameraSize = 0.325f;
+
+        if (Physics.SphereCast(player, cameraSize * 0.5f, dir.normalized, out var hit, maxDis, _layerMask))
+        {
+            return hit.distance;
+        }
+        return _distance;
     }
 
-    /// <summary>
-    /// “§‚¯–h~
-    /// </summary>
-    /// <param name="pos">n“_</param>
-    /// <param name="dir">I“_</param>
-    /// <returns>ÅI“I‚ÈƒJƒƒ‰‚ÌˆÊ’u</returns>
-    Vector3 AntiSeeThrough(Vector3 pos, Vector3 dir)
+
+    void NormalMode(ref Vector3 pos , ref Quaternion rot)
     {
-        if (Physics.Linecast(pos, dir, out var hit, layerMask))
-        {
-            dir = hit.point + hit.normal * cameraMargin;
-        }
-        return dir;
-    }
+        //ã‚«ãƒ¡ãƒ©ã®å›è»¢
+        var moveVelocity = SInputSystem.Instance.CameraMove;
+        yaw += moveVelocity.x * _moveSpeed.x * player.ElapsedTime();
+        pitch += moveVelocity.y * _moveSpeed.y * player.ElapsedTime();
+        //å€¤ã®è£œæ­£
+        yaw = (yaw % 360.0f + 360.0f) % 360.0f;
+        pitch = Mathf.Clamp(pitch, _limitArea.x, _limitArea.y);
 
-    /// <summary>
-    /// ’Êí‚Ì‹““®
-    /// </summary>
-    /// <param name="pos">ƒJƒƒ‰ˆÊ’u</param>
-    /// <param name="rot">ƒJƒƒ‰Šp“x</param>
-    void UsuallyMode(ref Vector3 pos, ref Quaternion rot)
-    {
-        //ƒƒbƒNƒIƒ“‚©‚ç‚ÌˆÚs
-        if (lockOn)
-        {
-            lockOn = false;
-            //ƒƒbƒNƒIƒ“‚Ì•Ï”‚ğƒŠƒZƒbƒg
-            targetYaw = 0;
-            targetPitch = 0;
-            //•ÏX‚Ì’l‚ğ•ÛŠÇ
-            lockPos = MyTransform.position;
-            lockRot = MyTransform.rotation;
-            yaw = MyTransform.eulerAngles.y;
-            pitch = MyTransform.eulerAngles.x;
-            //’²®
-            if (pitch > 180.0f)
-                pitch -= 360.0f;
-            pitch = Mathf.Clamp(pitch, normalLimitY.x, normalLimitY.y);
 
-            timer = duration;
-        }
+        //é«˜ã•ã®å‰²åˆã‚’æ±‚ã‚ã‚‹
+        float yRatio = Mathf.InverseLerp(_limitArea.x, _limitArea.y, pitch);
 
-        //ƒJƒƒ‰‚ÌˆÚ“®@•â³
-        CameraMove(ref yaw, ref pitch, moveSpeed);
-        yaw = (yaw % 360 + 360) % 360;
-        pitch = Mathf.Clamp(pitch, normalLimitY.x, normalLimitY.y);
-
-        //ƒJƒƒ‰‚ÌŒü‚«
+        //ã‚«ãƒ¡ãƒ©ã®å‘ã
         rot = Quaternion.Euler(pitch, yaw, 0);
-        //ƒJƒƒ‰‚ÌŒü‚«Y‚ÌŠ„‡
-        var ratio = Mathf.InverseLerp(normalLimitY.x, normalLimitY.y, pitch);
-        //Y‚É‰‚¶‚Ä”÷’²®
-        var dis = -Vector3.Slerp(new Vector3(0, 0, normalDisArea.x), new Vector3(0, 0, normalDisArea.y), ratio);
-        var y = Mathf.Lerp(normalOffsetY.x, normalOffsetY.y, ratio);
 
-        currentFollowY = Mathf.SmoothDamp(currentFollowY, player.MyTransform.position.y, ref followVelocityY, smoothY);
-        //’–Ú“_
-        var target = new Vector3(player.MyTransform.position.x, currentFollowY, player.MyTransform.position.z) + new Vector3(0, y, 0);
-        //ƒJƒƒ‰ˆÊ’u
-        pos = AntiSeeThrough(target, rot * dis + target);
-        //ƒƒbƒNƒIƒ“‚©‚ç‚ÌˆÚs’†
-        if (timer > 0)
-        {
-            timer -= player.ElapsedTime();
-            var t = 1.0f - (timer / duration);
-            t = Mathf.SmoothStep(0, 1.0f, t);
-            //“®‚«‚ğ‚È‚ß‚ç‚©‚É‚·‚é
-            pos = Vector3.Lerp(lockPos, pos, t);
-            rot = Quaternion.Slerp(lockRot, rot, t);
-        }
+        //æ³¨ç›®ä½ç½®
+        Vector3 playerPos = player.transform.position;
+
+        //è¦–ç‚¹ã«å¿œã˜ã¦ã‚¢ã‚¤ãƒ¬ãƒ™ãƒ«ã‚’å¤‰ãˆã‚‹
+        float height = _height * (yRatio <= 0.1f ? 1.15f : yRatio > _maxDodge ? 2.0f : yRatio >= 0.5f && yRatio <= _maxDodge ? 1.25f : 1.0f);
+        currentTargetY = Mathf.SmoothDamp(currentTargetY, playerPos.y + height, ref moveVelocityY, 0.6f);
+
+        Vector3 target = new Vector3(playerPos.x, currentTargetY, playerPos.z);
+
+        //æ¨ªã«ã‚«ãƒ¡ãƒ©ã‚’ãšã‚‰ã™
+        float right = 1 - Mathf.InverseLerp(_minDodge, _maxDodge, yRatio);
+        //ã‚«ãƒ¡ãƒ©ã®ä»®ã®ä½ç½®
+        pos = target + (rot * new Vector3(0, 0, -_distance)) + (rot * Vector3.right) * right * 1.25f;
+        //ã‚«ãƒ¡ãƒ©ã¨ã®è·é›¢
+        Vector3 targetToCamera = pos - target;
+
+        //ã‚«ãƒ¡ãƒ©ä½ç½®(è·é›¢)èª¿ç¯€ã€€
+        float targetDistance = AntiSeeThrough(target, targetToCamera.normalized, targetToCamera.magnitude);
+        float smoothSpeed = (targetDistance != currentDistance && targetDistance < currentDistance) ? 25.0f : 5.0f;
+        currentDistance = Mathf.Lerp(currentDistance, targetDistance, smoothSpeed * Time.deltaTime);
+        //æœ€çµ‚çµæœ
+        pos = target + targetToCamera.normalized * currentDistance;
     }
 
-
-    /// <summary>
-    /// ƒƒbƒNƒIƒ“ó‘Ô‚Ì‹““®
-    /// </summary>
-    /// <param name="pos">ƒJƒƒ‰ˆÊ’u</param>
-    /// <param name="rot">ƒJƒƒ‰Šp“x</param>
-    void LockMode(ref Vector3 pos, ref Quaternion rot)
-    {
-        lockOn = true;
-        //ƒJƒƒ‰‚ÌˆÚ“®@•â³
-        CameraMove(ref targetYaw, ref targetPitch, targetSpeed);
-        targetYaw = Mathf.Clamp(targetYaw, targetLimitX.x, targetLimitX.y);
-        targetPitch = Mathf.Clamp(targetPitch, targetLimitY.x, targetLimitY.y);
-
-        //À•Wæ“¾
-        var pPos = player.MyTransform.position;
-        var tPos = player.target.transform.position;
-
-        currentFollowY = Mathf.SmoothDamp(currentFollowY, pPos.y, ref followVelocityY, smoothY);
-        pPos.y = currentFollowY;
-
-        //‹——£ŒvZ
-        var disRatio = Mathf.InverseLerp(targetDirRad.x, targetDirRad.y, Vector3.Distance(pPos, tPos));
-        var distance = Mathf.Lerp(-targetDirZ.x, -targetDirZ.y, disRatio);
-        //“G‚©‚çƒvƒŒƒCƒ„[‚ÌƒxƒNƒgƒ‹ŒvZ
-        var t_p = Vector3.Scale(tPos - pPos, new Vector3(1, 0, 1)).normalized;
-        //Š®‘S‚Éd‚È‚Á‚½ê‡AƒvƒŒƒCƒ„[‚Ì”wŒã‚É‚·‚é
-        if (t_p == Vector3.zero)
-            t_p = -player.transform.forward;
-        t_p.Normalize();
-
-        //ƒJƒƒ‰‚ÌŒü‚«
-        var offRot = Quaternion.Euler(targetPitch, targetYaw, 0);
-        var direction = Quaternion.LookRotation(t_p) * offRot * Vector3.forward;
-        //’–Ú“_
-        var target = pPos + new Vector3(0, targetDirY, 0);
-        //ƒJƒƒ‰ˆÊ’u
-        var proPos = AntiSeeThrough(target, target + direction * distance);
-        // Œ»İˆÊ’u‚©‚ç targetPosition ‚ÖAw’è‚µ‚½ŠÔ‚ğ‚©‚¯‚ÄŠŠ‚ç‚©‚ÉˆÚ“®
-        pos = Vector3.SmoothDamp(MyTransform.position, proPos, ref cameraVelocity, smoothTime);
-        // Œ»İ‚Ì‰ñ“]‚©‚ç–Ú•W‚Ì‰ñ“]‚ÖŠŠ‚ç‚©‚É•âŠÔ
-        tPos.y += targetDirY;
-        var look = (pPos + tPos) * 0.5f;
-        rot = Quaternion.Slerp(MyTransform.rotation, Quaternion.LookRotation(look - MyTransform.position), rotSpeed * player.ElapsedTime());
-    }
 }

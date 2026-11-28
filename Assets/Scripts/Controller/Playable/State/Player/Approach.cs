@@ -25,7 +25,7 @@ namespace Playable.Player
 
             _controller.Action.Mode.Approach();
 
-            startPos = _controller.MyTransform.position;
+            startPos = _controller.transform.position;
             endAni = false;
         }
 
@@ -47,7 +47,7 @@ namespace Playable.Player
             else
             {
                 //自分の座標
-                var myPos = _controller.Action.AttackPoint.position;
+                var myPos = _controller.Action.AttackPoint.transform.position;
 
                 //目的地(ターゲットの座標)の座標
                 var enemyPos = _controller.target.transform.position;
@@ -76,7 +76,7 @@ namespace Playable.Player
                     return;
                 }
                 //移動距離が限界か
-                if (Vector3.Distance(startPos, _controller.MyTransform.position) >= _controller.CharData.MaxMoveDistance)
+                if (Vector3.Distance(startPos, _controller.transform.position) >= _controller.CharData.MaxMoveDistance)
                 {
                     if (endAni)
                     {

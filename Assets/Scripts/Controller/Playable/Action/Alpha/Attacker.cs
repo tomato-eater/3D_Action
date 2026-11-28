@@ -10,7 +10,7 @@ namespace Playable.Alpha
     {
         public override int MaxCombo => 3;
 
-        public override float AttackDistance => 1.25f;
+        public override float AttackDistance => 0.75f;
 
         public override float MaxHoldTime => 0;
 

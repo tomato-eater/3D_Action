@@ -27,7 +27,7 @@ namespace Playable.Player
             if (_controller.target)
             {
                 //自分の座標
-                var myPos = _controller.Action.AttackPoint.position;
+                var myPos = _controller.Action.AttackPoint.transform.position;
                 //目的地(ターゲットの座標)の座標
                 var enemyPos = _controller.target.transform.position;
 

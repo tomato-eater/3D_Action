@@ -25,7 +25,8 @@ MonoBehaviour:
   maxMoveDistance: 13
   avoidDistance: 2.5
   avoidTime: 0.25
-  judgeAvoidPercent: 0.7
+  avoidCollSizeMag: 3
+  judgeAvoidPercent: 0.8
   slowScale: 0.1
   slowTime: 2
   judgeDefenseTime: 0.25

@@ -25,9 +25,10 @@ public class PlayableData : ScriptableObject
     [SerializeField, Tooltip("攻撃時の接近速度")] float approachSpeed;
     [SerializeField, Tooltip("攻撃時の接近出来る最大距離")] float maxMoveDistance;
 
-    [Header("Avoid")]
+    [Header("Avoid 回避")]
     [SerializeField, Tooltip("回避距離")] float avoidDistance;
     [SerializeField, Tooltip("回避時間")] float avoidTime;
+    [SerializeField, Tooltip("コライダーサイズ(倍率)")] float avoidCollSizeMag;
 
     [Header("JustAvoid")]
     [SerializeField, Tooltip("ジャスト回避判定の割合"), Range(0.01f, 1.0f)] float judgeAvoidPercent;
@@ -79,6 +80,11 @@ public class PlayableData : ScriptableObject
 
     /// <summary> 回避時間 </summary>
     public float AvoidTime => avoidTime;
+
+    /// <summary>
+    /// 回避時のコライダーの拡張倍率
+    /// </summary>
+    public float AvoidCollSizeMag => avoidCollSizeMag;
 
     /// <summary> ジャスト回避判定の割合 </summary>
     public float JudgeAvoidPercent => judgeAvoidPercent;

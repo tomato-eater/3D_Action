@@ -58,7 +58,7 @@ namespace Playable.Player
             }
 
             //•‚‚©‚È‚¢‚æ‚¤‚É‚·‚é
-            _controller.MoveVector.y = -0.1f;
+            _controller.MoveVector.y = -1f;
 
             _controller.MoveAndRotate(Vector3.zero);
         }

@@ -80,7 +80,7 @@ public class BattleArea : MonoBehaviour
 
         foreach(var enemy in enemyControllers)
         {
-            enemy.BattleBegins();
+            enemy.BattleChanger(true);
         }
     }
 

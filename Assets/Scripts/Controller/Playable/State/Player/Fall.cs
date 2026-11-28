@@ -11,7 +11,7 @@ namespace Playable.Player
 
         public override void Start()
         {
-            _controller.Action.MyAnimator.SetTrigger("Fall");
+            _controller.Action.MyAnimator.SetBool("Fall", true);
         }
 
         public override void Update()
@@ -27,7 +27,7 @@ namespace Playable.Player
             if (moveValue != Vector2.zero)
             {
                 var forward = _controller.CameraForward();
-                forward = (forward * moveValue.y + _controller.cameraTrans.right * moveValue.x) * _controller.CharData.AirSpeed;
+                forward = (forward * moveValue.y + _controller.CameraTrans.right * moveValue.x) * _controller.CharData.AirSpeed;
                 _controller.MoveVector.x = forward.x;
                 _controller.MoveVector.z = forward.z;
             }
@@ -53,7 +53,7 @@ namespace Playable.Player
 
         public override void End()
         {
-            _controller.Action.MyAnimator.SetTrigger("Land");
+            _controller.Action.MyAnimator.SetBool("Fall", false);
         }
     }
 }

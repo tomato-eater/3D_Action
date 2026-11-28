@@ -39,11 +39,11 @@ namespace Playable.Player
             //移動ベクトル
             var forward = _controller.CameraForward();
             //移動量計算
-            _controller.MoveVector = (forward * moveValue.y + _controller.cameraTrans.right * moveValue.x) * _controller.CharData.DefenseSpeed;
+            _controller.MoveVector = (forward * moveValue.y + _controller.CameraTrans.right * moveValue.x) * _controller.CharData.DefenseSpeed;
             _controller.MoveVector.y = -0.01f;
 
             //移動と回転(ロックオン中ならロックオン対象の方向を向く)
-            _controller.MoveAndRotate(_controller.target ? _controller.target.transform.position - _controller.MyTransform.position : Vector3.zero);
+            _controller.MoveAndRotate(_controller.target ? _controller.target.transform.position - _controller.transform.position : Vector3.zero);
         }
     }
 }

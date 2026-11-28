@@ -54,15 +54,15 @@ namespace Enemy
             _repetition = true;
 
             //向きの制御
-            if (_controller.target.point == null) return;
+            if (_controller._target.point == null) return;
             var myTrans = _controller.MyTransform;
-            var targetPos = _controller.target.point.transform.position;
+            var targetPos = _controller._target.point.transform.position;
 
             var lookDirection = Vector3.Scale( targetPos - myTrans.position, new Vector3(1, 0, 1)).normalized;
 
             if(lookDirection.sqrMagnitude > 0.001f)
             {
-                _controller.MyTransform.rotation = Quaternion.Slerp(myTrans.rotation, Quaternion.LookRotation(lookDirection), 50.0f * Time.deltaTime);
+                _controller.MyTransform.rotation = Quaternion.Slerp(myTrans.rotation, Quaternion.LookRotation(lookDirection), 15.0f * Time.deltaTime);
 
             }
 
@@ -75,7 +75,6 @@ namespace Enemy
             _controller.Action.MyAnimator.SetFloat("MoveVelocity", moveSpeed.magnitude / _controller.Action.EnemyData.MoveMag);
             _controller.Action.MyAnimator.SetFloat("MoveVectorX", localVelocity.x);
             _controller.Action.MyAnimator.SetFloat("MoveVectorY", localVelocity.z);
-
 
         }
 

@@ -32,7 +32,7 @@ namespace Playable.Player
             if (moveValue != Vector2.zero)
             {
                 var forward = _controller.CameraForward();
-                forward = (forward * moveValue.y + _controller.cameraTrans.right * moveValue.x) * _controller.CharData.AirSpeed;
+                forward = (forward * moveValue.y + _controller.CameraTrans.right * moveValue.x) * _controller.CharData.AirSpeed;
                 _controller.MoveVector.x = forward.x;
                 _controller.MoveVector.z = forward.z;
             }

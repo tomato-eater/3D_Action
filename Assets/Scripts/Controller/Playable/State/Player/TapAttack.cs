@@ -26,7 +26,7 @@ namespace Playable.Player
 
 
             _controller.MoveVector = Vector3.zero;
-            Vector3 rot = _controller.target ? _controller.target.transform.position - _controller.MyTransform.position : Vector3.zero;
+            Vector3 rot = _controller.target ? _controller.target.transform.position - _controller.transform.position : Vector3.zero;
 
             _controller.MoveAndRotate(rot, 1.5f);
 

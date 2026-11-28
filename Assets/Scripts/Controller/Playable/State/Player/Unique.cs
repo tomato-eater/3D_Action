@@ -19,8 +19,8 @@ namespace Playable.Player
             if (_controller.Action.UniqueUpdate(_controller.ElapsedTime()))
             {
                 _controller.ChangeState(_controller.Idle);
+                return;
             }
-            
         }
 
         public override void End()

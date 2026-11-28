@@ -79,8 +79,7 @@ namespace Enemy.First
                 _weaponHit.Add(collider);
                 if (collider.TryGetComponent<Interface.IDamage>(out var target))
                 {
-                    target.Damage(50, 0, 0, transform.position);
-                    Debug.Log("ダメージの値を直接指定している");
+                    target.Damage(50, 0, 0, transform);
                 }
             }
 
@@ -201,6 +200,7 @@ namespace Enemy.First
                     {
                         PlayAnimator(animator, "Attack_1");
                         agent.isStopped = true;
+                        agent.updateRotation = false;
                     }
                     if (_animeEvent)
                     {

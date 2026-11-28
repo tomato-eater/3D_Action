@@ -22,7 +22,7 @@ namespace Playable.Player
 
         [Header("Refer")]
         [SerializeField] LayerMask groundMask;
-        public Transform cameraTrans;
+        [SerializeField] Transform cameraTrans;
         public TargetPoint target;
 
         [Header("Component")]
@@ -56,10 +56,14 @@ namespace Playable.Player
         public Avoid Avoid { get; private set; }
 
 
+        public Dead Dead { get; private set; }
+
+
         /// <summary>
-        /// 自分のTransform
+        /// CameraのTransform
         /// </summary>
-        public Transform MyTransform { get; private set; }
+        public Transform CameraTrans => cameraTrans;
+
         /// <summary>
         /// 移動量
         /// </summary>
@@ -82,8 +86,6 @@ namespace Playable.Player
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
         {
-            MyTransform = transform;
-
             Idle = new Idle(this);
             Move = new Move(this);
             Jump = new Jump(this);
@@ -98,6 +100,8 @@ namespace Playable.Player
 
             Defense = new Defense(this);
             Avoid = new Avoid(this);
+
+            Dead = new Dead(this);
 
             Action.EquipWeapon();
             Action.Set(this, this);
@@ -161,7 +165,7 @@ namespace Playable.Player
         /// 着地判定
         /// </summary>
         /// <returns>着地している ? true : false</returns>
-        public bool IsGround() => Physics.CheckSphere(MyTransform.position, Controller.radius * 0.5f, groundMask);
+        public bool IsGround() => Physics.CheckSphere(transform.position, Controller.radius * 0.75f, groundMask);
 
         /// <summary>
         /// ジャンプの判断
@@ -209,7 +213,7 @@ namespace Playable.Player
             var moveForward = Vector3.Scale(rot, new Vector3(1, 0, 1));
             if (moveForward.sqrMagnitude > 0.001f)
             {
-                MyTransform.rotation = Quaternion.Slerp(MyTransform.rotation, Quaternion.LookRotation(moveForward), (CharData.RotateSpeed * rotMag) * ElapsedTime());
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(moveForward), (CharData.RotateSpeed * rotMag) * ElapsedTime());
             }
         }
         /// <summary>
@@ -249,9 +253,8 @@ namespace Playable.Player
 
 
 
-        public void Damage(float damage, float speed, float time, Vector3 force)
+        public void Damage(int damage, float speed, float time, Transform attacker)
         {
-            Debug.Log(Avoid.JudgeJustAvoid);
             //ジャスト回避か?
             if (Avoid.JudgeJustAvoid <= CharData.JudgeAvoidPercent)
             {
@@ -259,13 +262,26 @@ namespace Playable.Player
                 return;
             }
 
+            
+
             //ダメージを無効化する技中か?
-            if(State == Unique && Action.Hit())
+            if (State == Unique && Action.Hit())
             {
+                //攻撃された方を向く
+                var dir = Vector3.Scale(attacker.position - transform.position, new Vector3(1, 0, 1)).normalized;
+                if (dir.sqrMagnitude > 0.001f)
+                {
+                    transform.rotation = Quaternion.LookRotation(dir);
+                }
+
                 return;
             }
 
-            Debug.Log("Damage");
+            if (Action.Damage(damage))
+            {
+                ChangeState(Dead);
+                return;
+            }
         }
 
         public void BlowAway(float damage, Vector3 force)
@@ -280,7 +296,7 @@ namespace Playable.Player
         private void OnDrawGizmos()
         {
             Gizmos.color = Color.yellow;
-            Gizmos.DrawSphere(transform.position, Controller.radius * 0.5f);
+            Gizmos.DrawSphere(transform.position, Controller.radius * 0.75f);
         }
 
     }

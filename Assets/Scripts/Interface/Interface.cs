@@ -37,7 +37,7 @@ namespace Interface
         /// <param name="animeMag">アニメーションの再生速度</param>
         /// <param name="stopTime">ヒットストップの時間</param>
         /// <param name="force">力の方向</param>
-        void Damage(float damage, float animeMag, float stopTime, Vector3 force);
+        void Damage(int damage, float animeMag, float stopTime, Transform force);
 
         /// <summary>
         /// ダメージ + 吹き飛ばすための関数

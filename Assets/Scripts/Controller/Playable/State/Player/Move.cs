@@ -72,7 +72,7 @@ namespace Playable.Player
                 finalInput = moveValue;
             }
 
-            _controller.MoveVector = (forward * finalInput.y + _controller.cameraTrans.right * finalInput.x);
+            _controller.MoveVector = (forward * finalInput.y + _controller.CameraTrans.right * finalInput.x);
             //最大速度指定　バトル中 || 走り中 ? 走り速度 : 歩き速度
             var maxSpeed = SGameManager.instance.ActivityMode == ActivityMode.Battle || SInputSystem.Instance.RunButton ? _controller.CharData.RunSpeed : _controller.CharData.WalkSpeed;
             //入力状況に合わせて最高速度を変える
@@ -83,7 +83,7 @@ namespace Playable.Player
             //移動ベクトルに速度を掛ける
             _controller.MoveVector *= currentSpeed;
             //浮かないようにする
-            _controller.MoveVector.y = -0.1f;
+            _controller.MoveVector.y = -1f;
             //移動と回転
             _controller.MoveAndRotate(_controller.MoveVector);
 

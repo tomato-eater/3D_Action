@@ -102,19 +102,21 @@ namespace Playable.Player
             float minDir = float.MaxValue;
 
             //範囲内で索敵
-            Physics.OverlapSphereNonAlloc(_player.MyTransform.position, scoutingRadius, _hit, mask);
+            Physics.OverlapSphereNonAlloc(_player.transform.position, scoutingRadius, _hit, mask);
             //該当した敵を洗い出す
             foreach (var enemy in _hit)
             {
                 if (enemy == null) continue;
                 //自身から敵へのベクトル、角度を調べる
-                var dir = (enemy.transform.position - _player.MyTransform.position).normalized;
+                var cameraPos = _player.CameraTrans.position;
+                cameraPos.y = _player.transform.position.y;
+                var dir = (enemy.transform.position - cameraPos).normalized;
                 var eAngle = Vector3.Angle(_player.CameraForward(), dir);
                 //範囲内なら
                 if (eAngle < angle * 0.5f)
                 {
                     //距離を計算　最短を選択
-                    var toDir = (enemy.transform.position - _player.MyTransform.position).sqrMagnitude;
+                    var toDir = (enemy.transform.position - _player.transform.position).sqrMagnitude;
                     if (toDir < minDir)
                     {
                         minDir = toDir;
@@ -199,8 +201,11 @@ namespace Playable.Player
             Vector3 leftBoundary = Quaternion.Euler(0, -angle * 0.5f, 0) * _player.CameraForward();
             Vector3 rightBoundary = Quaternion.Euler(0, angle * 0.5f, 0) * _player.CameraForward();
 
-            Gizmos.DrawLine(transform.position, transform.position + leftBoundary * angle);
-            Gizmos.DrawLine(transform.position, transform.position + rightBoundary * angle);
+            var pos = _player.CameraTrans.position;
+            pos.y = _player.transform.position.y;
+
+            Gizmos.DrawLine(pos, pos + leftBoundary * angle);
+            Gizmos.DrawLine(pos, pos + rightBoundary * angle);
         }
     }
 }

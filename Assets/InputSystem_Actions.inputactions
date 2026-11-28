@@ -531,7 +531,7 @@
                 {
                     "name": "",
                     "id": "e6b6f18f-f938-4584-a5a9-4e55ea056166",
-                    "path": "<Keyboard>/shift",
+                    "path": "<Keyboard>/leftShift",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Keyboard&Mouse",

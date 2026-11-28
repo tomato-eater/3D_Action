@@ -14,7 +14,7 @@ namespace Enemy
         [SerializeField] protected LayerMask _hitMask;
 
         [Header("Refer")]
-        [SerializeField] private Transform _attackPoint;
+        [SerializeField] private TargetPoint _attackPoint;
 
 
         [Header("Component")]
@@ -27,7 +27,7 @@ namespace Enemy
         /// <summary>
         /// 読み取り専用　攻撃の基準点
         /// </summary>
-        public Transform AttackPoint => _attackPoint;
+        public TargetPoint AttackPoint => _attackPoint;
         /// <summary>
         /// 読み取り専用　アニメーター
         /// </summary>
