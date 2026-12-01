@@ -17,9 +17,9 @@ MonoBehaviour:
   defenseSpeed: 2.5
   variableSpeed: 10
   rotateSpeed: 7.5
-  airSpeed: 3
+  airSpeed: 5
   jumpTop: 1.5
-  gravityValue: 10
+  gravityValue: 15
   maxFallSpeed: 10
   approachSpeed: 25
   maxMoveDistance: 13

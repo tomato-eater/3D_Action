@@ -165,7 +165,7 @@ namespace Playable.Player
         /// 着地判定
         /// </summary>
         /// <returns>着地している ? true : false</returns>
-        public bool IsGround() => Physics.CheckSphere(transform.position, Controller.radius * 0.75f, groundMask);
+        public bool IsGround() => Physics.CheckSphere(transform.position - new Vector3(0, Controller.radius, 0), Controller.radius, groundMask);
 
         /// <summary>
         /// ジャンプの判断
@@ -296,7 +296,7 @@ namespace Playable.Player
         private void OnDrawGizmos()
         {
             Gizmos.color = Color.yellow;
-            Gizmos.DrawSphere(transform.position, Controller.radius * 0.75f);
+            Gizmos.DrawSphere(transform.position - new Vector3(0, Controller.radius, 0), Controller.radius);
         }
 
     }

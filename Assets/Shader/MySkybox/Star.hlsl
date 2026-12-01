@@ -1,7 +1,7 @@
 #ifndef STAR_HLSL_INCLUDED
 #define STAR_HLSL_INCLUDED
 
-#define REDSTAR float4(5.0, 0.75, 0.45, 1.0)     //赤い星の定義
+#define REDSTAR float4(2.5, 0.55, 0.25, 1.0)     //赤い星の定義
 #define BLUESTAR float4(0.65, 0.82, 5.0, 1.0)    //青い星の定義
 #define WHITESTAR float4(1.0, 0.98, 0.95, 1.0)   //白い星の定義
 

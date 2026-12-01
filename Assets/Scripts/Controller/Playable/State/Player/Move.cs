@@ -83,7 +83,7 @@ namespace Playable.Player
             //移動ベクトルに速度を掛ける
             _controller.MoveVector *= currentSpeed;
             //浮かないようにする
-            _controller.MoveVector.y = -1f;
+            _controller.MoveVector.y = -2.0f;
             //移動と回転
             _controller.MoveAndRotate(_controller.MoveVector);
 

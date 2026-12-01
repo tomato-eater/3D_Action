@@ -25,18 +25,19 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _DeepJudgment: 10
-    - _GlossIntensity: 10
-    - _GlossSharpness: 30
-    - _RipplesScale: 1.5
-    - _RipplesStrength: 2.6
-    - _WaveFrequence: 0.09
-    - _WaveHeight: 0.04
-    - _WaveSpeed: 0.74
+    - _DepthDistance: 20
+    - _Glossiness: 100
+    - _ReflectionIntensity: 3
+    - _RippleScale: 0.6
+    - _RippleStrength: 0.4
+    - _WaveFrequency: 0.25
+    - _WaveHeight: 0.35
+    - _WaveSpeed: 1.2
+    - _WaveSteepness: 0.35
     m_Colors:
-    - _DeepColor: {r: 0.09999994, g: 0.27999994, b: 0.8, a: 1}
-    - _OceanColor: {r: 0.7169812, g: 0.7169812, b: 0.7169812, a: 1}
-    - _ShallowColor: {r: 0.38, g: 0.589, b: 0.5943396, a: 0.4509804}
-    - _ShallowsColor: {r: 0.16999996, g: 0.8, b: 0.85, a: 0.6}
+    - _DeepColor: {r: 0, g: 0.20999989, b: 0.3799999, a: 1}
+    - _ShallowColor: {r: 0.049999982, g: 0.54999995, b: 0.6, a: 0.3}
+    - _WaveDirection: {r: -0.25, g: 1, b: 0, a: 0}
+    - _WeavColor: {r: 0, g: 0.3, b: 0.3, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

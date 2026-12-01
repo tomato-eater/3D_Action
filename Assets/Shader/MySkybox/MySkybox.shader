@@ -128,7 +128,7 @@ Shader "Custom/MySkybox"
 
                 //色の境目のグラデーション  
                 half3 daySky = lerp(_DaytimeHorizonColor.rgb, _DaytimeSkyColor.rgb, pow(horizon, 1.5));
-                half3 nighetSky = lerp(_NightHorizonColor.rgb, _NightSkyColor.rgb, pow(horizon, 0.25));
+                half3 nighetSky = lerp(_NightHorizonColor.rgb, _NightSkyColor.rgb, pow(horizon, 0.85));
 
                 //空の明るさを変える
                 float dirDayFactor = smoothstep(-0.15, 0.6, sunHeight + sunDot * 0.15);    //最後の要素で 太陽付近は明るく(値を大きく) 反対派暗く(値を小さく)
@@ -137,9 +137,9 @@ Shader "Custom/MySkybox"
                 //空の色を変える
                 float sunsetHeightMask = saturate(1.0 - abs(sunHeight * 8.5));      //太陽が水平線近くか判定　高すぎor低すぎの場合 負に
                 float sunDirMask = smoothstep(0.25, 1.0, sunDot);                 //太陽側なら 1
-                float horizonMask = 1.0 - saturate(horizon * 0.5);                 //水平線に近いほど色を濃くする (値が 1 に近づく)
+                float horizonMask = 1.0 - saturate(horizon);                 //水平線に近いほど色を濃くする (値が 1 に近づく)
                 float sunsetFactor = sunsetHeightMask * sunDirMask * pow(horizonMask, 0.75);   //割合を求める
-                skyColor = pow(max(0.0, lerp(skyColor, _SunsetColor.rgb * 1.75, sunsetFactor * 0.9)), 1.75);    //夕焼け色を着色
+                skyColor = pow(max(0.0, lerp(skyColor, _SunsetColor.rgb * 1.75, sunsetFactor * 0.8)), 1.75);    //夕焼け色を着色
 
                 float3 rawRot = mul((float3x3)_StarRotationMatrix, dir);    //天体の回転の計算結果
                 float3 rotation = length(rawRot) > 0.1 ? normalize(rawRot) : dir;   //エラー回避
