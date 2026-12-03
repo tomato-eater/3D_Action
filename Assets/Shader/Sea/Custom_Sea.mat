@@ -26,18 +26,31 @@ Material:
     m_Ints: []
     m_Floats:
     - _DepthDistance: 20
+    - _FoamDistance: 1.5
+    - _FresnelPower: 4
     - _Glossiness: 100
+    - _MoonGlossiness: 100
+    - _MoonReflectionIntensity: 1.5
+    - _MoonTop: 0.06
     - _ReflectionIntensity: 3
     - _RippleScale: 0.6
-    - _RippleStrength: 0.4
+    - _RippleStrength: 0.6
+    - _SunGlossiness: 50
+    - _SunReflectionIntensity: 2
+    - _SunTop: 0.065
     - _WaveFrequency: 0.25
     - _WaveHeight: 0.35
     - _WaveSpeed: 1.2
     - _WaveSteepness: 0.35
     m_Colors:
     - _DeepColor: {r: 0, g: 0.20999989, b: 0.3799999, a: 1}
+    - _FoamColor: {r: 0.95, g: 0.97999996, b: 1, a: 0.9}
+    - _MoonReflectionColor: {r: 0.7, g: 0.85, b: 1, a: 1}
     - _ShallowColor: {r: 0.049999982, g: 0.54999995, b: 0.6, a: 0.3}
-    - _WaveDirection: {r: -0.25, g: 1, b: 0, a: 0}
-    - _WeavColor: {r: 0, g: 0.3, b: 0.3, a: 0}
+    - _SkyReflectionColor: {r: 0.54999995, g: 0.8, b: 0.95, a: 1}
+    - _SunReflectionColor: {r: 1, g: 0.8694047, b: 0.7783019, a: 1}
+    - _SunTop: {r: 0, g: 0.06, b: 0, a: 1}
+    - _WaveDirection: {r: -0.2, g: 1, b: 0, a: 0}
+    - _WeavColor: {r: 0, g: 0.29999995, b: 0.29999995, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
