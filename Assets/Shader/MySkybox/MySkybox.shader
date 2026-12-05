@@ -56,6 +56,7 @@ Shader "Custom/MySkybox"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"    //光源情報の取得可能にする
             #include "Star.hlsl"
             #include "MilkyWay.hlsl"
+            #include "../UsefulFunctions/SunsetMask.hlsl"
 
             struct Input    //情報取得
             {
@@ -74,19 +75,19 @@ Shader "Custom/MySkybox"
                 float4 _SunsetColor;
                 float4 _NightSkyColor;
                 float4 _NightHorizonColor;
-                float _SunSize;
                 float4 _SunColor;
-                float _MoonSize;
                 float4 _MoonColor;
-
-                float _StarDensity;
-                float _StarSize;
-                float _StarBrigftness;
-
-                float3 _MilkyWayBand;
                 float4 _MilkyWayBaseColor;
                 float4 _MilkyWayInColor;
                 float4 _MilkyWayOutColor;
+
+                float3 _MilkyWayBand;
+
+                float _SunSize;
+                float _MoonSize;
+                float _StarDensity;
+                float _StarSize;
+                float _StarBrigftness;
                 float _MilkyWayIntensity;
                 float _MilkyWayWidth;
                 float _MilkyWayStarDensity;
@@ -94,6 +95,7 @@ Shader "Custom/MySkybox"
                 float _MilkyWayStarBrigftness;
             CBUFFER_END
 
+            //ほかのスクリプトから値を受け取る
             float4x4 _StarRotationMatrix;
 
 
@@ -134,11 +136,11 @@ Shader "Custom/MySkybox"
                 float dirDayFactor = smoothstep(-0.15, 0.6, sunHeight + sunDot * 0.15);    //最後の要素で 太陽付近は明るく(値を大きく) 反対派暗く(値を小さく)
                 half3 skyColor = lerp(nighetSky, daySky, dirDayFactor);     //一旦、色をつける
 
-                //空の色を変える
-                float sunsetHeightMask = saturate(1.0 - abs(sunHeight * 8.5));      //太陽が水平線近くか判定　高すぎor低すぎの場合 負に
-                float sunDirMask = smoothstep(0.25, 1.0, sunDot);                 //太陽側なら 1
+                //空の色を変え
+                float sunsetMask = SunsetMask(sunHeight, sunDot);
+
                 float horizonMask = 1.0 - saturate(horizon);                 //水平線に近いほど色を濃くする (値が 1 に近づく)
-                float sunsetFactor = sunsetHeightMask * sunDirMask * pow(horizonMask, 0.75);   //割合を求める
+                float sunsetFactor = sunsetMask * pow(horizonMask, 0.75);   //割合を求める
                 skyColor = pow(max(0.0, lerp(skyColor, _SunsetColor.rgb * 1.75, sunsetFactor * 0.8)), 1.75);    //夕焼け色を着色
 
                 float3 rawRot = mul((float3x3)_StarRotationMatrix, dir);    //天体の回転の計算結果

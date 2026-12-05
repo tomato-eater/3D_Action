@@ -3,8 +3,7 @@ Shader "Custom/CloudDome"
     Properties
     {
         [Header(Weather)]
-        _CloudCoverage ("雲の量 0:快晴 0.5:晴れ 0.8:曇り 1.0:雨", Range(0.0, 1.0)) = 0.45
-        _CloudDensity ("雲の暑さ", Float) = 1.0
+        _CloudDensity ("雲の暑さ", Range(2.5, 50.0)) = 2.5
 
         [Header(CloudColor)]
         _CloudLightColor ("明るい箇所の色", Color) = (1.0, 0.98, 0.95, 1)
@@ -39,6 +38,7 @@ Shader "Custom/CloudDome"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"    //光源情報の取得可能にする
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl" //
             #include "../UsefulFunctions/FBM.hlsl"
 
             struct Input
@@ -50,24 +50,29 @@ Shader "Custom/CloudDome"
             {
                 float4 positionCS : SV_POSITION;
                 float3 localDir : TEXCOORD0;
+                float4 screenPos : TEXCOORD1;
             };
 
-            CBUFFER_START(UnityPerMaterial) //GPUへ値をコピー
-                float _CloudCoverage;
-                float _CloudDensity;
+            CBUFFER_START(UnityPerMaterial)
                 float4 _CloudLightColor;
                 float4 _CloudShadowColor;
                 float4 _CloudSunsetColor;
                 float4 _CloudNghtColor;
-                float _CloudScale;
                 float4 _WindSpeed;
+
+                float _CloudDensity;
+                float _CloudScale;
             CBUFFER_END
+
+            //C#から値を受け取る　曇り具合
+            float _CloudCoverage;
 
             Output vert(Input input)
             {
                 Output output;
                 output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
                 output.localDir = input.positionOS.xyz;
+                output.screenPos = ComputeScreenPos(output.positionCS);
                 return output;
             }
 
@@ -78,6 +83,16 @@ Shader "Custom/CloudDome"
                 if(dir.y <= 0.0)
                 {
                     discard;  
+                }
+
+                float2 screenUV = input.screenPos.xy / input.screenPos.w;
+                float rawDepth = SampleSceneDepth(screenUV);
+                //カメラからSkyboxを基準にした描画距離比率
+                float depth01 = Linear01Depth(rawDepth, _ZBufferParams);
+                //0.999よりも値が低い場合、何かが描画されている
+                if(depth01 < 0.999)
+                {
+                    discard;
                 }
 
                 float2 skyUV = dir.xz / (dir.y); //位置の特定
@@ -103,7 +118,7 @@ Shader "Custom/CloudDome"
                 float cloudAlpha = smoothstep(threshold - 0.03, threshold + 0.15, rawCloud);    //薄い箇所は透けさせる
                 cloudAlpha = saturate(cloudAlpha * _CloudDensity);      
                 float thickness = smoothstep(threshold - 0.1, threshold + 0.5, rawCloud);
-                float rainDarkness = smoothstep(0.65, 0.8, _CloudCoverage) * 0.45;  //雲が多い時は全体的に暗くする
+                float rainDarkness = smoothstep(0.65, 1.0, _CloudCoverage) * 0.45;  //雲が多い時は全体的に暗くする
                 float totalShadow = saturate(thickness * 0.357 + rainDarkness);     //立体感のある影をつける
 
                 half3 color = lerp(_CloudLightColor.rgb, _CloudShadowColor.rgb, totalShadow);   //一旦着色

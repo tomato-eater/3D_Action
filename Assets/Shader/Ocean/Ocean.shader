@@ -1,18 +1,22 @@
-Shader "Custom/Sea"
+Shader "Custom/Ocean"
 {
     Properties
     {
         [Header(WaterColor)]
         _ShallowColor ("浅瀬の色", Color) = (0.05, 0.55, 0.6, 0.3)
         _DeepColor ("深海の色", Color) = (0.0, 0.21, 0.38, 0.98) 
-        _DepthDistance ("深海判定の距離", Float) = 20.0
         _WeavColor ("さざ波の色", Color) = (0.0, 0.3, 0.3, 0.0)
-        _SkyReflectionColor ("空の反射色", Color) = (0.55, 0.8, 0.95, 1.0)
+        _DepthDistance ("深海判定の距離", Float) = 20.0
+
+        [Header(ReflectionColor)]
+        _DayReflectionColor ("通常の空色", Color) = (0.55, 0.8, 0.95, 1.0)
+        _SunsetReflectionColor ("夕焼け色", Color) = (0.95, 0.4, 0.15, 1.0)
+        _NightReflectionColor ("夜色", Color) = (0.14, 0.24, 0.34, 1.0)
 
         [Header(Wave)]
         _WaveDirection ("波の方向", Vector) = (-0.25, 1.0, 0.0, 0.0)
         _WaveSpeed ("波の速さ", Float) = 1.2
-        _WaveHeight ("波の高さ", Float) = 0.35
+        _WaveHeight ("波の高さ", Float) = 0.3
         _WaveSteepness ("押し出し具合", Float) = 0.35
         _WaveFrequency ("波の細かさ", Float) = 0.25
 
@@ -62,6 +66,7 @@ Shader "Custom/Sea"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl" 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "../UsefulFunctions/Wave.hlsl"
+            #include "../UsefulFunctions/SunsetMask.hlsl"
 
             struct Input
             {
@@ -79,34 +84,35 @@ Shader "Custom/Sea"
             CBUFFER_START(UnityPerMaterial)
                 float4 _ShallowColor;
                 float4 _DeepColor;
-                float _DepthDistance;
                 float4 _WeavColor;
                 float4 _SkyReflectionColor;
-                
+                float4 _DayReflectionColor;
+                float4 _SunsetReflectionColor;
+                float4 _NightReflectionColor;
                 float4 _WaveDirection;
+                float4 _FoamColor;
+                float4 _SunReflectionColor;
+                float4 _MoonReflectionColor;
+
+                float _DepthDistance;        
                 float _WaveSpeed;
                 float _WaveHeight;
                 float _WaveSteepness;
                 float _WaveFrequency;
-                
-                float4 _FoamColor;
                 float _FoamDistance;
-                
                 float _RippleScale;
                 float _RippleStrength;
                 float _FresnelPower;
-
-                float4 _SunReflectionColor;
                 float _SunTop;
                 float _SunGlossiness;
                 float _SunReflectionIntensity;
-
-                float4 _MoonReflectionColor;
                 float _MoonTop;
                 float _MoonGlossiness;
                 float _MoonReflectionIntensity;
-
             CBUFFER_END
+
+            //C#から値を受け取る　曇り具合
+            float _CloudCoverage;
 
             Output vert(Input input)
             {
@@ -127,7 +133,7 @@ Shader "Custom/Sea"
                 float4 w2 = GerstnerWave(positionWS.xz, dir2, _WaveSteepness * 0.3, _WaveFrequency * 1.6, _WaveSpeed * 1.6, _Time.y);
                 float4 w3 = GerstnerWave(positionWS.xz, dir3, _WaveSteepness * 0.2, _WaveFrequency * 0.7, _WaveSpeed * 0.7, _Time.y);
                 //波立たせる
-                positionWS += (w1.xyz + w2.xyz + w3.xyz) * (_WaveHeight * 0.5) * distanceFade;
+                positionWS += (w1.xyz + w2.xyz + w3.xyz) * (_WaveHeight + pow(_CloudCoverage, 1.75) * 0.1) * distanceFade;
 
                 output.positionWS = positionWS;
                 output.positionCS = TransformWorldToHClip(positionWS);
@@ -166,38 +172,69 @@ Shader "Custom/Sea"
                     (hCenter - hUp) * _RippleStrength / eps
                 ));
 
-                float NdotV = saturate(dot(normalWS, viewDir));     //波の法線ベクトルとの差
+                float NdotV = saturate(dot(normalWS, viewDir));     //波の法線ベクトルとカメラ向きの差
 
                 //遠くのさざ波は色の影響力を下げる
                 float distanceFade = saturate(1.0 - dist * 0.005);
                 //さざ波を着色
                 waterColor += NdotV * _WeavColor  * distanceFade;
 
-                float fresnel = pow(1.0 - NdotV, _FresnelPower);
-
-
-
-                //光の反射
                 Light mainLight = GetMainLight();
                 float3 sunDir = normalize(mainLight.direction);     //太陽の方向
+                float sunHeight = sunDir.y;
                 float3 moonDir = -sunDir;                           //月の方向
+                float moonHeight = moonDir.y;
+
+                //反射
+                float cloudAttenuation = 1.0 - smoothstep(0.65, 1.0, _CloudCoverage);
+
+                //フレネル
+                float fresnel = pow(1.0 - NdotV, _FresnelPower);    //フレネル強度
+
+                //反射先の空
+                float3 reflecDir = reflect(-viewDir, normalWS);         //反射先のベクトル
+                float reflSunDot = dot(normalize(reflecDir), sunDir);   //上記のベクトルと太陽の位置との差
+
+                float reflDayFactor = smoothstep(-0.25, 0.4, sunHeight + reflSunDot * 0.25);
+                half3 currentSkyRefl = lerp(_NightReflectionColor.rgb, _DayReflectionColor.rgb, reflDayFactor);
+
+                float sunsetMask = SunsetMask(sunHeight, reflSunDot);    
+
+                currentSkyRefl = lerp(currentSkyRefl, _SunsetReflectionColor.rgb, sunsetMask * 0.9);
+                waterColor.rgb = lerp(waterColor.rgb, currentSkyRefl, fresnel * cloudAttenuation);
+
+
+                float shoreRatio = saturate(waterDepth / max(0.01, _FoamDistance));
+                float foamNoise = IrregularWave(input.positionWS.xz * _WaveSpeed, time); //泡の細かさと動き
+
+                float leadingEdge = smoothstep(input.waveCrest, 0.02, shoreRatio + foamNoise * 0.2);
+
+                float wavePhase = (shoreRatio + input.waveCrest) * 25  + _Time.y * _WaveSpeed;  
+                float rawLine = sin(wavePhase) + foamNoise;
+
+                float sharpLines = smoothstep(0.65, 1.0, rawLine) / (1.0 - shoreRatio); //泡のリング
+                
+                float finalFoam = saturate(leadingEdge + sharpLines);
+                finalFoam *= (1.0 - smoothstep(0.65, 1.0, shoreRatio));     //沖では泡を消す
+
+                waterColor.rgb = lerp(waterColor.rgb, _FoamColor.rgb, pow(finalFoam * _FoamColor.a, 0.25));
 
                 //関数化出来そう
+                //光の反射
+                
 
                 //太陽の反射
                 float3 sunHalf = normalize(sunDir + viewDir + float3(0.0, _SunTop, 0.0));
                 float sunNdotH = saturate(dot(normalWS, sunHalf));
                 float sunSpec = pow(sunNdotH, _SunGlossiness) * _SunReflectionIntensity;
-                float sunVisi = smoothstep(-_SunTop, 0.0, sunDir.y);    //地平線以下は見えないように
-                waterColor.rgb += pow(sunSpec, 0.5) * _SunReflectionColor.rgb * sunVisi;
+                float sunVisi = smoothstep(-_SunTop, 0.0, sunHeight);    //地平線以下は見えないように
+                waterColor.rgb += pow(sunSpec, 0.5) * _SunReflectionColor.rgb * (cloudAttenuation * 0.8);
                 //月の反射
                 float3 moonHalf = normalize(moonDir + viewDir + float3(0.0, _MoonTop, 0.0));
                 float moonNdotH = saturate(dot(normalWS, moonHalf));
                 float moonSpec = pow(moonNdotH, _MoonGlossiness) * _MoonReflectionIntensity;
-                float moonVisi = smoothstep(-_MoonTop, 0.0, moonDir.y); //地平線以下は見えないように
-                waterColor.rgb += moonSpec * _MoonReflectionColor.rgb * moonVisi;
-
-
+                float moonVisi = smoothstep(-_MoonTop, 0.0, moonHeight); //地平線以下は見えないように
+                waterColor.rgb += moonSpec * _MoonReflectionColor.rgb * moonVisi * cloudAttenuation;
 
                 waterColor.a *= smoothstep(0.0, 0.1, pow(waterDepth, 1.75));   //境界線を薄くしてなじませる
 

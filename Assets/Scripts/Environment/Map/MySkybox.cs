@@ -1,19 +1,17 @@
 using System;
 using UnityEngine;
 
-namespace Map
+namespace Environment
 {
     /// <summary>
     /// 空の制御
     /// </summary>
+    [RequireComponent(typeof(Light))]
     public class MySkybox : MonoBehaviour
     {
 
-        [SerializeField]
-        Light _sunLight;
-
-        [SerializeField, Tooltip("回転させるか")]
-        bool _autoRot = false;
+        [SerializeField, HideInInspector]
+        private Light _sunLight;
 
         [SerializeField, Tooltip("何秒で1週させるか")]
         float _dayDurationInSeconds;
@@ -35,8 +33,6 @@ namespace Map
         // Update is called once per frame
         void Update()
         {
-            if (!_autoRot) return;
-
             if (_dayDurationInSeconds > 0.0f)
             {
                 _dayTime += Time.deltaTime / _dayDurationInSeconds;
