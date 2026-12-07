@@ -14,12 +14,12 @@ OcclusionCullingSettings:
 RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
-  m_Fog: 0
-  m_FogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
-  m_FogMode: 3
-  m_FogDensity: 0.01
-  m_LinearFogStart: 0
-  m_LinearFogEnd: 300
+  m_Fog: 1
+  m_FogColor: {r: 0.06, g: 0.3, b: 0.42, a: 1}
+  m_FogMode: 1
+  m_FogDensity: 0.006
+  m_LinearFogStart: -10
+  m_LinearFogEnd: 10
   m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
@@ -6182,7 +6182,7 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 1
-  m_Color: {r: 1, g: 0.95686275, b: 0.8392157, a: 1}
+  m_Color: {r: 0.65, g: 0.82, b: 0.95, a: 1}
   m_Intensity: 1
   m_Range: 10
   m_SpotAngle: 30
@@ -6192,7 +6192,7 @@ Light:
     m_Type: 2
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 1
+    m_Strength: 0
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -6251,7 +6251,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: -0.03, y: 0, z: 35}
 --- !u!114 &519909332
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8751,6 +8751,11 @@ MeshFilter:
 --- !u!4 &708463903 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8744800361725259776, guid: 804c38d4b708dc74c94b39aaa35c5ff7, type: 3}
+  m_PrefabInstance: {fileID: 1619184437}
+  m_PrefabAsset: {fileID: 0}
+--- !u!20 &708463908 stripped
+Camera:
+  m_CorrespondingSourceObject: {fileID: 4349377085022861330, guid: 804c38d4b708dc74c94b39aaa35c5ff7, type: 3}
   m_PrefabInstance: {fileID: 1619184437}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &710647155
@@ -18016,11 +18021,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 82d06021e48e4f640a4e8b4154e644ca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayableBehaviorController
---- !u!4 &1397949517 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 8011620412502774782, guid: 7e5a1a8928211ef4f9c83d72c481bcb1, type: 3}
-  m_PrefabInstance: {fileID: 147792642}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1398783883
 GameObject:
   m_ObjectHideFlags: 0
@@ -27216,7 +27216,7 @@ GameObject:
   - component: {fileID: 2138709482}
   - component: {fileID: 2138709481}
   m_Layer: 0
-  m_Name: SkyEnvironmentManager
+  m_Name: EnvironmentManager
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27235,18 +27235,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Environment.SkyEnvironmentManager
   _light: {fileID: 519909330}
-  _playerTransform: {fileID: 1397949517}
   _cloudTransform: {fileID: 1775634822}
-  _cloudMaterial: {fileID: 2100000, guid: ff3e7d8cdb718b54f8dde6971464757e, type: 2}
-  _oceanMaterial: {fileID: 2100000, guid: fc5038ad75017b84385fcbde1c19f8dd, type: 2}
+  _camera: {fileID: 708463908}
   _dayDurationInSeconds: 300
   _timeOfDay: 0.65
   _orbit: 35
   __compassDirection: 0
+  _waveDirection: {x: -0.2, y: 1}
+  _waveSpeed: 1.2
+  _waveHeight: 0.3
+  _waveSteepness: 0.25
+  _waveFrequency: 0.25
   _dayLightColor: {r: 1, g: 0.9568, b: 0.8392157, a: 1}
   _sunsetLightColor: {r: 1, g: 0.45, b: 0.15, a: 1}
-  _nughtLightColor: {r: 0.065, g: 0.1, b: 0.17, a: 1}
-  _cloudiness: 0.25
+  _nightLightColor: {r: 0.065, g: 0.1, b: 0.17, a: 1}
+  _dayFogColor: {r: 0.65, g: 0.82, b: 0.95, a: 1}
+  _sunsetFogColor: {r: 0.85, g: 0.45, b: 0.25, a: 1}
+  _nightFogColor: {r: 0.02, g: 0.04, b: 0.34, a: 1}
+  _cloudiness: 0.635
+  _normalFogStart: 300
+  _normalFogEnd: 1500
 --- !u!4 &2138709482
 Transform:
   m_ObjectHideFlags: 0

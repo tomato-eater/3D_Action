@@ -70,6 +70,8 @@ Shader "Custom/MySkybox"
             };
 
             CBUFFER_START(UnityPerMaterial) //GPUへ値をコピー
+                float4x4 _EarthRotationMatrix;   //C#から値を受け取る
+
                 float4 _DaytimeSkyColor;
                 float4 _DaytimeHorizonColor;
                 float4 _SunsetColor;
@@ -94,10 +96,6 @@ Shader "Custom/MySkybox"
                 float _MilkyWayStarSize;
                 float _MilkyWayStarBrigftness;
             CBUFFER_END
-
-            //ほかのスクリプトから値を受け取る
-            float4x4 _StarRotationMatrix;
-
 
             //頂点シェーダー
             Output vert(Input input)
@@ -143,7 +141,7 @@ Shader "Custom/MySkybox"
                 float sunsetFactor = sunsetMask * pow(horizonMask, 0.75);   //割合を求める
                 skyColor = pow(max(0.0, lerp(skyColor, _SunsetColor.rgb * 1.75, sunsetFactor * 0.8)), 1.75);    //夕焼け色を着色
 
-                float3 rawRot = mul((float3x3)_StarRotationMatrix, dir);    //天体の回転の計算結果
+                float3 rawRot = mul((float3x3)_EarthRotationMatrix, dir);    //天体の回転の計算結果
                 float3 rotation = length(rawRot) > 0.1 ? normalize(rawRot) : dir;   //エラー回避
 
                 //星などの見やすさ

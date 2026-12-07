@@ -6,19 +6,13 @@ Shader "Custom/Ocean"
         _ShallowColor ("浅瀬の色", Color) = (0.05, 0.55, 0.6, 0.3)
         _DeepColor ("深海の色", Color) = (0.0, 0.21, 0.38, 0.98) 
         _WeavColor ("さざ波の色", Color) = (0.0, 0.3, 0.3, 0.0)
+        _UnderwaterColor ("水中の色", Color) = (0.04, 0.35, 0.45, 0.9)
         _DepthDistance ("深海判定の距離", Float) = 20.0
 
         [Header(ReflectionColor)]
         _DayReflectionColor ("通常の空色", Color) = (0.55, 0.8, 0.95, 1.0)
         _SunsetReflectionColor ("夕焼け色", Color) = (0.95, 0.4, 0.15, 1.0)
         _NightReflectionColor ("夜色", Color) = (0.14, 0.24, 0.34, 1.0)
-
-        [Header(Wave)]
-        _WaveDirection ("波の方向", Vector) = (-0.25, 1.0, 0.0, 0.0)
-        _WaveSpeed ("波の速さ", Float) = 1.2
-        _WaveHeight ("波の高さ", Float) = 0.3
-        _WaveSteepness ("押し出し具合", Float) = 0.35
-        _WaveFrequency ("波の細かさ", Float) = 0.25
 
         [Header(Shore Foam)]
         _FoamColor ("波打ち際の泡の色", Color) = (0.95, 0.98, 1.0, 0.9)
@@ -85,14 +79,16 @@ Shader "Custom/Ocean"
                 float4 _ShallowColor;
                 float4 _DeepColor;
                 float4 _WeavColor;
+                float4 _UnderwaterColor;
                 float4 _SkyReflectionColor;
                 float4 _DayReflectionColor;
                 float4 _SunsetReflectionColor;
                 float4 _NightReflectionColor;
-                float4 _WaveDirection;
                 float4 _FoamColor;
                 float4 _SunReflectionColor;
                 float4 _MoonReflectionColor;
+
+                float2 _WaveDirection;
 
                 float _DepthDistance;        
                 float _WaveSpeed;
@@ -109,10 +105,9 @@ Shader "Custom/Ocean"
                 float _MoonTop;
                 float _MoonGlossiness;
                 float _MoonReflectionIntensity;
-            CBUFFER_END
 
-            //C#から値を受け取る　曇り具合
-            float _CloudCoverage;
+                float _CloudCoverage;   //C#から値を受け取る　曇り具合
+            CBUFFER_END
 
             Output vert(Input input)
             {
@@ -125,7 +120,7 @@ Shader "Custom/Ocean"
                 float distanceFade = saturate(1.0 - dist * 0.005);
 
                 //ゲルストナー波の方向になるもの
-                float2 dir1 = length(_WaveDirection.xy) > 0.01 ?  _WaveDirection.xy : float2(1.0, 0.0);
+                float2 dir1 = length(_WaveDirection) > 0.01 ?  _WaveDirection : float2(1.0, 0.0);
                 float2 dir2 = float2(dir1.x * 0.8 - dir1.y * 0.6, dir1.x * 0.6 + dir1.y * 0.8);
                 float2 dir3 = float2(dir1.x * 0.9 - dir1.y * 0.4, dir1.x * 0.4 + dir1.y * 0.9);
                 //ゲルストナー波
@@ -143,11 +138,17 @@ Shader "Custom/Ocean"
                 return output;
             }
 
-            half4 frag(Output input) : SV_Target
+            half4 frag(Output input, bool isFrontFace : SV_IsFrontFace) : SV_Target
             {
                 float time = _Time.y * _WaveSpeed;
                 float3 viewDir = normalize(_WorldSpaceCameraPos - input.positionWS); // カメラへの視線方向
                 float dist = distance(_WorldSpaceCameraPos, input.positionWS);       //カメラとの距離を測る
+                
+                Light mainLight = GetMainLight();
+                float3 sunDir = normalize(mainLight.direction);     //太陽の方向
+                float sunHeight = sunDir.y;
+                float3 moonDir = -sunDir;                           //月の方向
+                float moonHeight = moonDir.y;
 
                 //深度を測る
                 float2 screenUV = input.screenPos.xy / input.screenPos.w;   //画面上でのUV座標
@@ -171,6 +172,7 @@ Shader "Custom/Ocean"
                     1.0,
                     (hCenter - hUp) * _RippleStrength / eps
                 ));
+                
 
                 float NdotV = saturate(dot(normalWS, viewDir));     //波の法線ベクトルとカメラ向きの差
 
@@ -178,13 +180,8 @@ Shader "Custom/Ocean"
                 float distanceFade = saturate(1.0 - dist * 0.005);
                 //さざ波を着色
                 waterColor += NdotV * _WeavColor  * distanceFade;
-
-                Light mainLight = GetMainLight();
-                float3 sunDir = normalize(mainLight.direction);     //太陽の方向
-                float sunHeight = sunDir.y;
-                float3 moonDir = -sunDir;                           //月の方向
-                float moonHeight = moonDir.y;
-
+                
+               
                 //反射
                 float cloudAttenuation = 1.0 - smoothstep(0.65, 1.0, _CloudCoverage);
 
@@ -195,13 +192,21 @@ Shader "Custom/Ocean"
                 float3 reflecDir = reflect(-viewDir, normalWS);         //反射先のベクトル
                 float reflSunDot = dot(normalize(reflecDir), sunDir);   //上記のベクトルと太陽の位置との差
 
-                float reflDayFactor = smoothstep(-0.25, 0.4, sunHeight + reflSunDot * 0.25);
+                float reflDayFactor = smoothstep(0.0, 0.4, sunHeight + reflSunDot * 0.25);
                 half3 currentSkyRefl = lerp(_NightReflectionColor.rgb, _DayReflectionColor.rgb, reflDayFactor);
 
                 float sunsetMask = SunsetMask(sunHeight, reflSunDot);    
 
                 currentSkyRefl = lerp(currentSkyRefl, _SunsetReflectionColor.rgb, sunsetMask * 0.9);
                 waterColor.rgb = lerp(waterColor.rgb, currentSkyRefl, fresnel * cloudAttenuation);
+
+                //水中から見た水面
+                if(!isFrontFace)
+                {
+                    waterColor *= 0.8;
+
+                    return waterColor;
+                }
 
 
                 float shoreRatio = saturate(waterDepth / max(0.01, _FoamDistance));
@@ -221,8 +226,6 @@ Shader "Custom/Ocean"
 
                 //関数化出来そう
                 //光の反射
-                
-
                 //太陽の反射
                 float3 sunHalf = normalize(sunDir + viewDir + float3(0.0, _SunTop, 0.0));
                 float sunNdotH = saturate(dot(normalWS, sunHalf));
