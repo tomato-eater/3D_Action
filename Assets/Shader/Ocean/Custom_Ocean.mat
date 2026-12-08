@@ -41,6 +41,7 @@ Material:
     - _MoonReflectionIntensity: 1.5
     - _MoonTop: 0.06
     - _ReflectionIntensity: 3
+    - _RefractionStrength: 0.04
     - _RippleScale: 0.6
     - _RippleStrength: 0.6
     - _SunGlossiness: 50

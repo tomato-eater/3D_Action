@@ -106,7 +106,7 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "SkillMenu",
+                    "name": "SubMenu",
                     "type": "Button",
                     "id": "bf679e4a-95e4-47f4-b761-830bfba8751d",
                     "expectedControlType": "",
@@ -634,7 +634,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
-                    "action": "SkillMenu",
+                    "action": "SubMenu",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -645,7 +645,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": ";Gamepad",
-                    "action": "SkillMenu",
+                    "action": "SubMenu",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

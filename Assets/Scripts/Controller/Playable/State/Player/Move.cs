@@ -23,6 +23,12 @@ namespace Playable.Player
 
         public override void Update()
         {
+            //サブメニューの
+            if (SInputSystem.Instance.SubMenu)
+            {
+                _controller.SubMenu();
+            }
+
             //攻撃入力検知\
             if (_controller.NextAction(out _))
             {

@@ -17,15 +17,21 @@ namespace UI.HUD
         /// </summary>
         public HpManager HpManager { get; } = new();
 
+        /// <summary>
+        /// サブウィンドウのマネージャー(右側のやつ)
+        /// </summary>
+        public SubMenuManager SubMenuManager { get; } = new();
+
         private void Awake()
         {
-            if(Instance != null)
+            if(Instance != null && Instance != this)
             {
                 Destroy(gameObject);
                 return;
             }
 
             Instance = this;
+
         }
 
         private void OnDestroy()

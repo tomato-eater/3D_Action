@@ -8,15 +8,15 @@ namespace UI.HUD
     public class HpManager
     {
         /// <summary>
-        /// 名前の更新
+        /// 名前の更新イベント
         /// </summary>
         public Action<string, int, int> CharacterChangeAction;
         /// <summary>
-        /// Hp最大値の更新
+        /// Hp最大値の更新イベント
         /// </summary>
         public Action<int> MaxValueAction;
         /// <summary>
-        /// Hp数値の更新
+        /// Hp数値の更新イベント
         /// </summary>
         public Action<int> ValueAction;
 
@@ -32,11 +32,19 @@ namespace UI.HUD
             CharacterChangeAction?.Invoke(name, maxValue, value);
         }
 
+        /// <summary>
+        /// 最大HPのみ変更
+        /// </summary>
+        /// <param name="maxValue">最大値</param>
         public void ChangeMaxHp(int maxValue)
         {
             MaxValueAction?.Invoke(maxValue);
         }
 
+        /// <summary>
+        /// 現在HPのみ変更
+        /// </summary>
+        /// <param name="value">現在HP</param>
         public void ChangeHp(int value)
         {
             ValueAction?.Invoke(value);

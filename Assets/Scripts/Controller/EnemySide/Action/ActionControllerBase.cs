@@ -35,7 +35,7 @@ namespace Enemy
 
         protected NavMeshAgent _agent;
 
-        internal int _index = -1;
+        public int _index = -1;
 
         protected ActionBase _action;
 

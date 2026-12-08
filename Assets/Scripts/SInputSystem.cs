@@ -33,6 +33,9 @@ public class SInputSystem : MonoBehaviour
     InputAction _runAction;
 
 
+    InputAction _subMenu;
+
+
     /// <summary> 攻撃入力の受付状態 </summary>
     bool _eventActive = false;
 
@@ -78,6 +81,11 @@ public class SInputSystem : MonoBehaviour
     /// </summary>
     public bool RunButton => _runAction.IsPressed();
 
+    /// <summary>
+    /// サブメニューの表示・非表示
+    /// </summary>
+    public bool SubMenu => _subMenu.triggered;
+
 
 
     private void Awake()
@@ -105,6 +113,7 @@ public class SInputSystem : MonoBehaviour
         _targetPAction = _playerInput.actions["ChangePoint"];
         _defenseAction = _playerInput.actions["Defense"];
         _runAction = _playerInput.actions["Run"];
+        _subMenu = _playerInput.actions["SubMenu"];
 
         SwitchMap("Player");
     }

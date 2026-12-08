@@ -117,6 +117,8 @@ namespace Playable.Player
             {
                 NowSlow();
             }
+
+
         }
 
         /// <summary>
@@ -299,5 +301,10 @@ namespace Playable.Player
             Gizmos.DrawSphere(transform.position - new Vector3(0, Controller.radius, 0), Controller.radius);
         }
 
+
+        public void SubMenu()
+        {
+            Debug.Log("test");
+        }
     }
 }

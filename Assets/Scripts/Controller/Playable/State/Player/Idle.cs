@@ -17,6 +17,11 @@ namespace Playable.Player
 
         public override void Update()
         {
+            if (SInputSystem.Instance.SubMenu)
+            {
+                _controller.SubMenu();
+            }
+
             //UŒ‚“ü—ÍŒŸ’m
             if (_controller.NextAction(out _))
             {

@@ -5,7 +5,7 @@ namespace UI.HUD
     /// </summary>
     public class PlayerBox : HpBox
     {
-        private void Start()
+        private void OnEnable()
         {
             HUDManager.Instance.HpManager.CharacterChangeAction += CharacterChange;
             HUDManager.Instance.HpManager.MaxValueAction += ChangeMaxHp;

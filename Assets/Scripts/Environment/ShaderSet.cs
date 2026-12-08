@@ -90,7 +90,7 @@ namespace MyShader
         /// <summary>
         /// ”g‚Ì×‚©‚³
         /// </summary>
-        private float _waveFrequency = 0.25f;
+        private float _waveFrequency = 0.0f;
 
         /// <summary>
         /// ŠC‚ÌXV

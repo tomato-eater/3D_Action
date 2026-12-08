@@ -217,7 +217,7 @@ namespace Playable
         
         //-------------------------------------------UŒ‚‚ğ“–‚Ä‚½----------ª
 
-        internal bool Damage(int damage)
+        public bool Damage(int damage)
         {
             hp -= damage;
 
