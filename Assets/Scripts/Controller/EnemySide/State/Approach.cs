@@ -1,11 +1,9 @@
-using UnityEngine;
-
-namespace Enemy
+﻿namespace Enemy
 {
     /// <summary>
     /// Enemy接近(通常攻撃)
     /// </summary>
-    public class Approach : State
+    public class Approach : EnemyStateBace
     {
         public Approach(EnemyController controller) : base(controller) { }
 

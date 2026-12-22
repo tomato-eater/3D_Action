@@ -1,11 +1,11 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 namespace Enemy
 {
     /// <summary>
-    /// EnemyƒAƒCƒhƒ‹
+    /// Enemyã‚¢ã‚¤ãƒ‰ãƒ«
     /// </summary>
-    public class Idle : State
+    public class Idle : EnemyStateBace
     {
         public Idle(EnemyController controller) : base(controller) { }
 
@@ -19,7 +19,7 @@ namespace Enemy
             _controller.Action.MyAnimator.SetFloat("MoveVelocity", 0);
 
             timer = 0;
-            //‘Ò‹@‚·‚éŠÔ‚ğŒˆ‚ß‚é
+            //å¾…æ©Ÿã™ã‚‹æ™‚é–“ã‚’æ±ºã‚ã‚‹
             var idolTime = _controller.Action.EnemyData.IdleTime;
             time = Random.Range(idolTime.x, idolTime.y);
         }

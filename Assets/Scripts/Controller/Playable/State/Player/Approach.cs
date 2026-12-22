@@ -1,11 +1,11 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 namespace Playable.Player
 {
     /// <summary>
-    /// PlayerÚ‹ß
+    /// Playeræ¥è¿‘
     /// </summary>
-    public class Approach : State
+    public class Approach : PlayerStateBace
     {
         public Approach(PlayerController controller) : base(controller) { }
 
@@ -16,7 +16,7 @@ namespace Playable.Player
 
         public override void Start()
         {
-            //Ú‹ß‚Ì•K—v‚ª–³‚¯‚ê‚ÎUŒ‚‚ÉˆÚs
+            //æ¥è¿‘ã®å¿…è¦ãŒç„¡ã‘ã‚Œã°æ”»æ’ƒã«ç§»è¡Œ
             if(_controller.Action.Mode.AttackDistance <= 0)
             {
                 _controller.ChangeState(_controller.TapAttack);
@@ -35,7 +35,7 @@ namespace Playable.Player
                 endAni = _controller.Action.GetTransferAnime;
 
 
-            //Ú“G’†‚É“|‚³‚ê‚½“™@ƒ^[ƒQƒbƒg‚ª‹‚È‚¢
+            //æ¥æ•µä¸­ã«å€’ã•ã‚ŒãŸç­‰ã€€ã‚¿ãƒ¼ã‚²ãƒƒãƒˆãŒå±…ãªã„æ™‚
             if (!_controller.target)
             {
                 if (endAni)
@@ -46,27 +46,27 @@ namespace Playable.Player
             }
             else
             {
-                //©•ª‚ÌÀ•W
+                //è‡ªåˆ†ã®åº§æ¨™
                 var myPos = _controller.Action.AttackPoint.transform.position;
 
-                //–Ú“I’n(ƒ^[ƒQƒbƒg‚ÌÀ•W)‚ÌÀ•W
+                //ç›®çš„åœ°(ã‚¿ãƒ¼ã‚²ãƒƒãƒˆã®åº§æ¨™)ã®åº§æ¨™
                 var enemyPos = _controller.target.transform.position;
-                //©g‚©‚çƒ^[ƒQƒbƒg‚Ì•ûŒü‚ÌƒxƒNƒgƒ‹
+                //è‡ªèº«ã‹ã‚‰ã‚¿ãƒ¼ã‚²ãƒƒãƒˆã®æ–¹å‘ã®ãƒ™ã‚¯ãƒˆãƒ«
                 var adjustment = Vector3.Scale(enemyPos - myPos, new Vector3(1, 0, 1)).normalized;
 
-                //’²¸‚·‚éÀ•W‚ğ’²®
+                //èª¿æŸ»ã™ã‚‹åº§æ¨™ã‚’èª¿æ•´
                 var my = myPos + adjustment * _controller.Controller.radius;
                 var enemy = enemyPos - adjustment * _controller.target.Radius;
 
-                //\•ª‚É‹ß‚¢‚©
+                //ååˆ†ã«è¿‘ã„ã‹
                 bool dis = Vector3.Distance(my, enemy) <= _controller.Action.Mode.AttackDistance;
 
-                //ˆÚ“®E‰ñ“]•ûŒüŒvZ
+                //ç§»å‹•ãƒ»å›è»¢æ–¹å‘è¨ˆç®—
                 var moveVector = (enemyPos - myPos).normalized * _controller.CharData.ApproachSpeed;
 
-                //ˆÚ“®‚Ì•K—v‚ªDDD
-                if (!dis) _controller.MoveVector = moveVector;   //‚ ‚é
-                else _controller.MoveVector = Vector3.zero;      //‚È‚¢
+                //ç§»å‹•ã®å¿…è¦ãŒï¼ï¼ï¼
+                if (!dis) _controller.MoveVector = moveVector;   //ã‚ã‚‹
+                else _controller.MoveVector = Vector3.zero;      //ãªã„
 
                 _controller.MoveAndRotate(moveVector, 2.5f);
 
@@ -75,7 +75,7 @@ namespace Playable.Player
                     _controller.ChangeState(_controller.TapAttack);
                     return;
                 }
-                //ˆÚ“®‹——£‚ªŒÀŠE‚©
+                //ç§»å‹•è·é›¢ãŒé™ç•Œã‹
                 if (Vector3.Distance(startPos, _controller.transform.position) >= _controller.CharData.MaxMoveDistance)
                 {
                     if (endAni)

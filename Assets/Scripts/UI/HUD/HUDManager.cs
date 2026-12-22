@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace UI.HUD
 {
@@ -38,7 +38,5 @@ namespace UI.HUD
         {
             Instance = null;
         }
-
-
     }
 }

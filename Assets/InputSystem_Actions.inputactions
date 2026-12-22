@@ -586,7 +586,7 @@
                 {
                     "name": "",
                     "id": "7dfa4aaf-8b8b-484d-81cf-9d4fb69be0bd",
-                    "path": "<Keyboard>/rightShift",
+                    "path": "<Keyboard>/backspace",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Keyboard&Mouse",

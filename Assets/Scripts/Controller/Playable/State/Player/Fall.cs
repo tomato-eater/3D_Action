@@ -1,11 +1,11 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 namespace Playable.Player
 {
     /// <summary>
-    /// Player—‰º
+    /// Playerè½ä¸‹
     /// </summary>
-    public class Fall : State
+    public class Fall : PlayerStateBace
     {
         public Fall(PlayerController controller) : base(controller) { }
 
@@ -16,13 +16,13 @@ namespace Playable.Player
 
         public override void Update()
         {
-            //UŒ‚“ü—ÍŒŸ’m
+            //æ”»æ’ƒå…¥åŠ›æ¤œçŸ¥
             if (_controller.NextAction(out _))
             {
                 return;
             }
 
-            //ˆÚ“®
+            //ç§»å‹•
             var moveValue = SInputSystem.Instance.MoveValue;
             if (moveValue != Vector2.zero)
             {
@@ -32,19 +32,19 @@ namespace Playable.Player
                 _controller.MoveVector.z = forward.z;
             }
 
-            //‰º~—Ê‚ÌŒvZ
+            //ä¸‹é™é‡ã®è¨ˆç®—
             _controller.MoveVector.y += _controller.CharData.GravityValue * _controller.ElapsedTime();
-            //—‰º‘¬“x‚Ì’²ß
+            //è½ä¸‹é€Ÿåº¦ã®èª¿ç¯€
             if (_controller.MoveVector.y < _controller.CharData.MaxFallSpeed)
                 _controller.MoveVector.y = _controller.CharData.MaxFallSpeed;
 
-            //ˆÚ“®‚Æ‰ñ“]
+            //ç§»å‹•ã¨å›è»¢
             _controller.MoveAndRotate(_controller.MoveVector);
 
             var moveSpeed = new Vector3(_controller.Controller.velocity.x, 0, _controller.Controller.velocity.z).magnitude;
             _controller.Action.MyAnimator.SetFloat("MoveVelocity", moveSpeed);
 
-            //’…’n”»’è
+            //ç€åœ°åˆ¤å®š
             if (_controller.Controller.isGrounded)
             {
                 _controller.ChangeState(moveSpeed == 0 ? _controller.Idle : _controller.Move);

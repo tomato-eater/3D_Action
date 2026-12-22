@@ -1,44 +1,44 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 namespace Playable.Player
 {
     /// <summary>
-    /// Player‰ñ”ğ
+    /// Playerå›é¿
     /// </summary>
-    public class Avoid : State
+    public class Avoid : PlayerStateBace
     {
         public Avoid(PlayerController controller) : base(controller) { }
 
         /// <summary>
-        /// ŠJn’n“_
+        /// é–‹å§‹åœ°ç‚¹
         /// </summary>
         Vector3 startPos;
 
         /// <summary>
-        /// ˆÚ“®æ
+        /// ç§»å‹•å…ˆ
         /// </summary>
         Vector3 targetPos;
 
         /// <summary>
-        /// ‰ñ”ğŠÔŒo‰ßŠ„‡
+        /// å›é¿æ™‚é–“çµŒéå‰²åˆ
         /// </summary>
         float timer;
 
         /// <summary>
-        /// ‰ñ”ğŠÔŒo‰ßŠ„‡
+        /// å›é¿æ™‚é–“çµŒéå‰²åˆ
         /// </summary>
         public float JudgeJustAvoid { get; private set; } = 1;
 
         public override void Start()
         {
-            //‰ñ”ğ“ü—Í‚ªo—ˆ‚È‚¢‚æ‚¤‚É‚·‚é
+            //å›é¿å…¥åŠ›ãŒå‡ºæ¥ãªã„ã‚ˆã†ã«ã™ã‚‹
             SInputSystem.Instance.AvoidActive(false);
 
             timer = 0;
             JudgeJustAvoid = 0.01f;
             startPos = _controller.transform.position;
 
-            //ˆÚ“®•ûŒü‚Æ—Ê‚ğ‹‚ß‚é
+            //ç§»å‹•æ–¹å‘ã¨é‡ã‚’æ±‚ã‚ã‚‹
             var moveValue = SInputSystem.Instance.MoveValue;
             if (moveValue != Vector2.zero)
             {
@@ -51,7 +51,7 @@ namespace Playable.Player
             }
             targetPos = startPos + targetPos;
 
-            //ƒRƒ‰ƒCƒ_[ƒTƒCƒY‚ğŠg’£
+            //ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã‚µã‚¤ã‚ºã‚’æ‹¡å¼µ
             _controller.Controller.radius *= _controller.CharData.AvoidCollSizeMag;
         }
 
@@ -61,18 +61,18 @@ namespace Playable.Player
 
             var progress = Mathf.Clamp01(timer / _controller.CharData.AvoidTime);
 
-            //ˆÚ“®Š„‡ŒvZ
+            //ç§»å‹•å‰²åˆè¨ˆç®—
             JudgeJustAvoid = 1f - Mathf.Pow(1f - progress, 3f);
 
-            //Š„‡‚©‚çˆÚ“®æ‚ÌˆÊ’u‚ğæ“¾
+            //å‰²åˆã‹ã‚‰ç§»å‹•å…ˆã®ä½ç½®ã‚’å–å¾—
             Vector3 idealPos = Vector3.Lerp(startPos, targetPos, JudgeJustAvoid);
 
-            //·•ª‚ğŒvZ
+            //å·®åˆ†ã‚’è¨ˆç®—
             Vector3 moveVelocity = idealPos - _controller.transform.position;
-            //ˆÚ“®
+            //ç§»å‹•
             _controller.Controller.Move(moveVelocity);
 
-            //ˆÚ“®‚µ‚«‚Á‚½‚ç–ß‚·
+            //ç§»å‹•ã—ãã£ãŸã‚‰æˆ»ã™
             if (timer >= _controller.CharData.AvoidTime)
             {
                 _controller.Controller.radius /= 1.5f;
@@ -80,7 +80,7 @@ namespace Playable.Player
                 return;
             }
 
-            //ˆÚ“®‘¬“x‚ª0‚È‚çƒLƒƒƒ“ƒZƒ‹
+            //ç§»å‹•é€Ÿåº¦ãŒ0ãªã‚‰ã‚­ãƒ£ãƒ³ã‚»ãƒ«
             var moveSpeed = new Vector3(_controller.Controller.velocity.x, 0, _controller.Controller.velocity.z).magnitude;
             if (moveSpeed == 0)
             {
@@ -91,10 +91,10 @@ namespace Playable.Player
 
         public override void End()
         {
-            //‰ñ”ğ“ü—Í‚ª‚Å‚«‚é‚æ‚¤‚É‚·‚é
+            //å›é¿å…¥åŠ›ãŒã§ãã‚‹ã‚ˆã†ã«ã™ã‚‹
             SInputSystem.Instance.AvoidActive(true);
             JudgeJustAvoid = 1;
-            //ƒRƒ‰ƒCƒ_[ƒTƒCƒY‚ğ–ß‚·
+            //ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã‚µã‚¤ã‚ºã‚’æˆ»ã™
             _controller.Controller.radius /= _controller.CharData.AvoidCollSizeMag;
         }
     }

@@ -1,11 +1,11 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 namespace Playable.Player
 {
     /// <summary>
-    /// PlayerƒJƒEƒ“ƒ^[
+    /// Playerã‚«ã‚¦ãƒ³ã‚¿ãƒ¼
     /// </summary>
-    public class Counter : State
+    public class Counter : PlayerStateBace
     {
         public Counter(PlayerController controller) : base(controller) { }
 

@@ -1,11 +1,11 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Enemy
 {
     /// <summary>
     /// Enemy攻撃を食らったら　よろける用
     /// </summary>
-    public class HitDamage : State
+    public class HitDamage : EnemyStateBace
     {
         public HitDamage(EnemyController controller) : base(controller) { }
 

@@ -1,63 +1,63 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 namespace Playable.Player
 {
     /// <summary>
-    /// PlayerˆÚ“®
+    /// Playerç§»å‹•
     /// </summary>
-    public class Move : State
+    public class Move : PlayerStateBace
     {
         public Move(PlayerController controller) : base(controller) { }
 
         /// <summary>
-        /// Œ»İ‚ÌˆÚ“®‘¬“x 
+        /// ç¾åœ¨ã®ç§»å‹•é€Ÿåº¦ 
         /// </summary>
-        /// ‰Šú‚ª2(‚¾‚¢‚½‚¢)–¢–‚¾‚ÆA‰‚ß‚ÄˆÚ“®‚·‚é‚Æ‚«ˆá˜aŠ´‚ªo‚é
+        /// åˆæœŸãŒ2(ã ã„ãŸã„)æœªæº€ã ã¨ã€åˆã‚ã¦ç§»å‹•ã™ã‚‹ã¨ãé•å’Œæ„ŸãŒå‡ºã‚‹
         float currentSpeed = 2.0f;
 
         /// <summary>
-        /// ÅŒã‚É“ü—Í‚µ‚½ˆÚ“®ƒxƒNƒgƒ‹
+        /// æœ€å¾Œã«å…¥åŠ›ã—ãŸç§»å‹•ãƒ™ã‚¯ãƒˆãƒ«
         /// </summary>
-        /// ŠŠ‚ç‚©‚É’â~‚µ‚½‚¢
+        /// æ»‘ã‚‰ã‹ã«åœæ­¢ã—ãŸã„
         Vector2 finalInput = Vector2.zero;
 
         public override void Update()
         {
-            //ƒTƒuƒƒjƒ…[‚Ì
+            //ã‚µãƒ–ãƒ¡ãƒ‹ãƒ¥ãƒ¼ã®
             if (SInputSystem.Instance.SubMenu)
             {
                 _controller.SubMenu();
             }
 
-            //UŒ‚“ü—ÍŒŸ’m\
+            //æ”»æ’ƒå…¥åŠ›æ¤œçŸ¥\
             if (_controller.NextAction(out _))
             {
                 currentSpeed = 2.0f;
                 return;
             }
 
-            //ƒWƒƒƒ“ƒv“ü—ÍŒŸ’m
+            //ã‚¸ãƒ£ãƒ³ãƒ—å…¥åŠ›æ¤œçŸ¥
             if (_controller.CheckJump())
             {
                 currentSpeed = 2.0f;
                 return;
             }
-            //—‰º‚µ‚½
+            //è½ä¸‹ã—ãŸ
             if (!_controller.IsGround())
             {
                 currentSpeed = 2.0f;
                 _controller.ChangeState(_controller.Fall);
                 return;
             }
-            //í“¬’†‚È‚ç
+            //æˆ¦é—˜ä¸­ãªã‚‰
             if (SGameManager.instance.ActivityMode == ActivityMode.Battle)
             {
-                //‰ñ”ğ“ü—ÍŒŸ’m
+                //å›é¿å…¥åŠ›æ¤œçŸ¥
                 if (_controller.ChangeAvoid())
                 {
                     return;
                 }
-                //–hŒä“ü—ÍŒŸ’m
+                //é˜²å¾¡å…¥åŠ›æ¤œçŸ¥
                 if (SInputSystem.Instance.DefenseButton)
                 {
                     _controller.ChangeState(_controller.Defense);
@@ -65,39 +65,39 @@ namespace Playable.Player
                 }
             }
 
-            //ˆÚ“®“ü—Í
+            //ç§»å‹•å…¥åŠ›
             var moveValue = SInputSystem.Instance.MoveValue;
 
-            //ƒJƒƒ‰‚Ì‘O•ûƒxƒNƒgƒ‹
+            //ã‚«ãƒ¡ãƒ©ã®å‰æ–¹ãƒ™ã‚¯ãƒˆãƒ«
             var forward = _controller.CameraForward();
 
-            //“ü—Í’†‚È‚ç
+            //å…¥åŠ›ä¸­ãªã‚‰
             if (moveValue.sqrMagnitude > 0.0f)
             {
-                //ˆÚ“®ƒxƒNƒgƒ‹‚ğXV
+                //ç§»å‹•ãƒ™ã‚¯ãƒˆãƒ«ã‚’æ›´æ–°
                 finalInput = moveValue;
             }
 
             _controller.MoveVector = (forward * finalInput.y + _controller.CameraTrans.right * finalInput.x);
-            //Å‘å‘¬“xw’è@ƒoƒgƒ‹’† || ‘–‚è’† ? ‘–‚è‘¬“x : •à‚«‘¬“x
+            //æœ€å¤§é€Ÿåº¦æŒ‡å®šã€€ãƒãƒˆãƒ«ä¸­ || èµ°ã‚Šä¸­ ? èµ°ã‚Šé€Ÿåº¦ : æ­©ãé€Ÿåº¦
             var maxSpeed = SGameManager.instance.ActivityMode == ActivityMode.Battle || SInputSystem.Instance.RunButton ? _controller.CharData.RunSpeed : _controller.CharData.WalkSpeed;
-            //“ü—Íó‹µ‚É‡‚í‚¹‚ÄÅ‚‘¬“x‚ğ•Ï‚¦‚é
+            //å…¥åŠ›çŠ¶æ³ã«åˆã‚ã›ã¦æœ€é«˜é€Ÿåº¦ã‚’å¤‰ãˆã‚‹
             maxSpeed = Mathf.Lerp(0, maxSpeed, moveValue.magnitude);
-            //™X‚É‘¬“x‚ğ•Ï‚¦‚é
+            //å¾ã€…ã«é€Ÿåº¦ã‚’å¤‰ãˆã‚‹
             currentSpeed = Mathf.MoveTowards(currentSpeed, maxSpeed, _controller.CharData.VariableSpeed * _controller.ElapsedTime());
 
-            //ˆÚ“®ƒxƒNƒgƒ‹‚É‘¬“x‚ğŠ|‚¯‚é
+            //ç§»å‹•ãƒ™ã‚¯ãƒˆãƒ«ã«é€Ÿåº¦ã‚’æ›ã‘ã‚‹
             _controller.MoveVector *= currentSpeed;
-            //•‚‚©‚È‚¢‚æ‚¤‚É‚·‚é
+            //æµ®ã‹ãªã„ã‚ˆã†ã«ã™ã‚‹
             _controller.MoveVector.y = -2.0f;
-            //ˆÚ“®‚Æ‰ñ“]
+            //ç§»å‹•ã¨å›è»¢
             _controller.MoveAndRotate(_controller.MoveVector);
 
-            //ˆÚ“®‘¬“x‚ÅƒAƒjƒ[ƒVƒ‡ƒ“‚Ì‘¬“x‚ğ•Ï‚¦‚é
+            //ç§»å‹•é€Ÿåº¦ã§ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®é€Ÿåº¦ã‚’å¤‰ãˆã‚‹
             var moveVelocity = _controller.GetMoveSpeed() * Time.timeScale;
             _controller.Action.MyAnimator.SetFloat("MoveVelocity", moveVelocity);
 
-            //’â~‚µ‚½
+            //åœæ­¢ã—ãŸ
             if (moveVelocity == 0)
             {
                 _controller.ChangeState(_controller.Idle);

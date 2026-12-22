@@ -1,12 +1,12 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 
 namespace Playable.Player
 {
     /// <summary>
-    /// PlayerƒWƒƒƒ“ƒv
+    /// Playerã‚¸ãƒ£ãƒ³ãƒ—
     /// </summary>
-    public class Jump : State
+    public class Jump : PlayerStateBace
     {
         public Jump(PlayerController controller) : base(controller) { }
 
@@ -14,20 +14,20 @@ namespace Playable.Player
         {
             _controller.Action.MyAnimator.SetTrigger("Jump");
 
-            //ƒWƒƒƒ“ƒv‰‘¬ŒvZ
+            //ã‚¸ãƒ£ãƒ³ãƒ—åˆé€Ÿè¨ˆç®—
             float g = Mathf.Abs(_controller.CharData.GravityValue);
             _controller.MoveVector.y = Mathf.Sqrt(2.0f * _controller.CharData.JumpTop * g);
         }
 
         public override void Update()
         {
-            //UŒ‚“ü—ÍŒŸ’m
+            //æ”»æ’ƒå…¥åŠ›æ¤œçŸ¥
             if (_controller.NextAction(out _))
             {
                 return;
             }
 
-            //ˆÚ“®
+            //ç§»å‹•
             var moveValue = SInputSystem.Instance.MoveValue;
             if (moveValue != Vector2.zero)
             {
@@ -37,12 +37,12 @@ namespace Playable.Player
                 _controller.MoveVector.z = forward.z;
             }
 
-            //ã¸—Ê‚ÌŒvZ@’²®
+            //ä¸Šæ˜‡é‡ã®è¨ˆç®—ã€€èª¿æ•´
             _controller.MoveVector.y += _controller.CharData.GravityValue * _controller.ElapsedTime();
-            //ˆÚ“®‚Æ‰ñ“]
+            //ç§»å‹•ã¨å›è»¢
             _controller.MoveAndRotate(_controller.MoveVector);
 
-            //ƒWƒƒƒ“ƒv‚Å’¸“_‚É’B‚µ‚½
+            //ã‚¸ãƒ£ãƒ³ãƒ—ã§é ‚ç‚¹ã«é”ã—ãŸ
             if (_controller.MoveVector.y <= 0)
             {
                 _controller.ChangeState(_controller.Fall);

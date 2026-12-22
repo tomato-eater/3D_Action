@@ -1,11 +1,11 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Enemy
 {
     /// <summary>
     /// Enemy攻撃前の隙
     /// </summary>
-    public class Wait : State
+    public class Wait : EnemyStateBace
     {
         public Wait(EnemyController controller) : base(controller) { }
 

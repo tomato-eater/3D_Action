@@ -1,11 +1,9 @@
-using UnityEngine;
-
-namespace Enemy
+﻿namespace Enemy
 {
     /// <summary>
     /// Enemy攻撃を食らったら　吹っ飛ぶ用
     /// </summary>
-    public class KnockDamage : State
+    public class KnockDamage : EnemyStateBace
     {
         public KnockDamage(EnemyController controller) : base(controller) { }
 

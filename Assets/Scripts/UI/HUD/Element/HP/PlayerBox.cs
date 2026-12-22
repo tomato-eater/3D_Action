@@ -1,4 +1,4 @@
-namespace UI.HUD
+﻿namespace UI.HUD
 {
     /// <summary>
     /// PlayerのHPを表示する箱
@@ -7,9 +7,18 @@ namespace UI.HUD
     {
         private void OnEnable()
         {
+            if (!HUDManager.Instance)
+            {
+                return;
+            }
             HUDManager.Instance.HpManager.CharacterChangeAction += CharacterChange;
             HUDManager.Instance.HpManager.MaxValueAction += ChangeMaxHp;
             HUDManager.Instance.HpManager.ValueAction += ChangeHp;
+        }
+
+        private void Start()
+        {
+            OnEnable();
         }
 
         private void OnDisable()

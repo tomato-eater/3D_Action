@@ -1,11 +1,11 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 namespace Enemy
 {
     /// <summary>
-    /// Enemyœpœj
+    /// Enemyå¾˜å¾Š
     /// </summary>
-    public class Loiter : State
+    public class Loiter : EnemyStateBace
     {
         public Loiter(EnemyController controller) : base(controller) { }
 
@@ -13,18 +13,18 @@ namespace Enemy
 
         public override void Start()
         {
-            //ˆÚ“®‰Â”\EˆÚ“®•ûŒü‚ğŒü‚­‚æ‚¤‚É
+            //ç§»å‹•å¯èƒ½ãƒ»ç§»å‹•æ–¹å‘ã‚’å‘ãã‚ˆã†ã«
             _controller.Agent.isStopped = false;
             _controller.Agent.updateRotation = true;
 
-            //ˆÚ“®‘¬“x•ÏX
+            //ç§»å‹•é€Ÿåº¦å¤‰æ›´
             _controller.Agent.speed = _controller.Action.EnemyData.MoveSpeed;
-            //ˆÚ“®æ‚ÌÀ•W‚ğw’è
+            //ç§»å‹•å…ˆã®åº§æ¨™ã‚’æŒ‡å®š
             var moveVector = Random.insideUnitCircle * Random.Range(0.1f, _controller.Area.Radius * _controller.WalkArea);
             var targetPos = _controller.Area.AreaPos + new Vector3(moveVector.x, 0, moveVector.y);
-            //ˆÚ“®ŠJn
+            //ç§»å‹•é–‹å§‹
             _controller.Agent.SetDestination(targetPos);
-            //ˆÚ“®•ûŒü‚Í‘O•û‚Ì‚İ
+            //ç§»å‹•æ–¹å‘ã¯å‰æ–¹ã®ã¿
             _controller.Action.MyAnimator.SetFloat("MoveVectorY", 1);
             _controller.Action.MyAnimator.SetFloat("MoveVectorX", 0);
         }
@@ -36,14 +36,14 @@ namespace Enemy
                 return;
             }
 
-            //ˆÚ“®‚µ‚Ä‚¢‚é‘¬“x‚ğæ“¾
+            //ç§»å‹•ã—ã¦ã„ã‚‹é€Ÿåº¦ã‚’å–å¾—
             var moveSpeed = _controller.Agent.velocity.magnitude;
             _controller.Action.MyAnimator.SetFloat("MoveVelocity", moveSpeed);
 
-            //“®‚«o‚µ‚½
+            //å‹•ãå‡ºã—ãŸ
             if (!move && moveSpeed != 0.0f)
                 move = true;
-            //~‚Ü‚Á‚½
+            //æ­¢ã¾ã£ãŸ
             if (move && moveSpeed == 0.0f)
                 _controller.ChangeState(_controller.Idle);
         }

@@ -1,11 +1,11 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 namespace Playable.Player
 {
     /// <summary>
-    /// PlayerƒXƒLƒ‹
+    /// Playerã‚¹ã‚­ãƒ«
     /// </summary>
-    public class Unique : State
+    public class Unique : PlayerStateBace
     {
         public Unique(PlayerController controller) : base(controller) { }
 

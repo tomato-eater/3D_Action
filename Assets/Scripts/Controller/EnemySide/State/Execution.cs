@@ -1,11 +1,11 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Enemy
 {
     /// <summary>
     /// Enemy実行
     /// </summary>
-    public class Execution : State
+    public class Execution : EnemyStateBace
     {
         public Execution(EnemyController controller) : base(controller) { }
         public override void Start()

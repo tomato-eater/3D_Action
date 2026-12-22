@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.InputSystem.XR;
 
 namespace Playable.Player
@@ -6,7 +6,7 @@ namespace Playable.Player
     /// <summary>
     /// PlayerのHPがなくなったらここ
     /// </summary>
-    public class Dead : State
+    public class Dead : PlayerStateBace
     {
         float timer = 0;
 

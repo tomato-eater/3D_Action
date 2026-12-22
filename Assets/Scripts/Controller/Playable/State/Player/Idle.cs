@@ -1,11 +1,11 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 namespace Playable.Player
 {
     /// <summary>
-    /// PlayerƒAƒCƒhƒ‹
+    /// Playerã‚¢ã‚¤ãƒ‰ãƒ«
     /// </summary>
-    public class Idle : State
+    public class Idle : PlayerStateBace
     {
         public Idle(PlayerController controller) : base(controller) { }
 
@@ -22,32 +22,32 @@ namespace Playable.Player
                 _controller.SubMenu();
             }
 
-            //UŒ‚“ü—ÍŒŸ’m
+            //æ”»æ’ƒå…¥åŠ›æ¤œçŸ¥
             if (_controller.NextAction(out _))
             {
                 return;
             }
 
-            //ƒWƒƒƒ“ƒv“ü—ÍŒŸ’m
+            //ã‚¸ãƒ£ãƒ³ãƒ—å…¥åŠ›æ¤œçŸ¥
             if (_controller.CheckJump())
             {
                 return;
             }
-            //—‰º‚µ‚½
+            //è½ä¸‹ã—ãŸ
             if (!_controller.IsGround())
             {
                 _controller.ChangeState(_controller.Fall);
                 return;
             }
-            //í“¬’†‚È‚ç
+            //æˆ¦é—˜ä¸­ãªã‚‰
             if (SGameManager.instance.ActivityMode == ActivityMode.Battle)
             {
-                //‰ñ”ğ“ü—ÍŒŸ’m
+                //å›é¿å…¥åŠ›æ¤œçŸ¥
                 if (_controller.ChangeAvoid())
                 {
                     return;
                 }
-                //–hŒä“ü—ÍŒŸ’m
+                //é˜²å¾¡å…¥åŠ›æ¤œçŸ¥
                 if (SInputSystem.Instance.DefenseButton)
                 {
                     _controller.ChangeState(_controller.Defense);
@@ -55,14 +55,14 @@ namespace Playable.Player
                 }
             }
 
-            //ˆÚ“®“ü—ÍŒŸ’m
+            //ç§»å‹•å…¥åŠ›æ¤œçŸ¥
             if (SInputSystem.Instance.MoveValue != Vector2.zero)
             {
                 _controller.ChangeState(_controller.Move);
                 return;
             }
 
-            //•‚‚©‚È‚¢‚æ‚¤‚É‚·‚é
+            //æµ®ã‹ãªã„ã‚ˆã†ã«ã™ã‚‹
             _controller.MoveVector.y = -1f;
 
             _controller.MoveAndRotate(Vector3.zero);

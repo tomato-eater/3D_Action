@@ -1,11 +1,9 @@
-using UnityEngine;
-
-namespace Enemy
+ï»¿namespace Enemy
 {
     /// <summary>
-    /// EnemyŽ€–S
+    /// Enemyæ­»äº¡
     /// </summary>
-    public class Death : State
+    public class Death : EnemyStateBace
     {
         public Death(EnemyController controller) : base(controller) { }
 

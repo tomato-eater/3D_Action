@@ -1,11 +1,11 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 namespace Playable.Player
 {
     /// <summary>
-    /// Player’P‰Ÿ‚µUŒ‚
+    /// Playerå˜æŠ¼ã—æ”»æ’ƒ
     /// </summary>
-    public class TapAttack : State
+    public class TapAttack : PlayerStateBace
     {
         public TapAttack(PlayerController controller) : base(controller) { }
 
@@ -47,7 +47,7 @@ namespace Playable.Player
                 time += _controller.ElapsedTime();
                 if (time > 0.1f)
                 {
-                    //‰ñ”ğ“ü—ÍŒŸ’m
+                    //å›é¿å…¥åŠ›æ¤œçŸ¥
                     if (SGameManager.instance.ActivityMode == ActivityMode.Battle && _controller.ChangeAvoid())
                     {
                         combo = 0;
@@ -55,7 +55,7 @@ namespace Playable.Player
                         return;
                     }
 
-                    //UŒ‚“ü—ÍŒŸ’m
+                    //æ”»æ’ƒå…¥åŠ›æ¤œçŸ¥
                     if (combo < _controller.Action.Mode.MaxCombo && _controller.NextAction(out var comboAdd))
                     {
                         if (!comboAdd)
@@ -67,7 +67,7 @@ namespace Playable.Player
                 }
                 if (time > 0.15f)
                 {
-                    //UŒ‚“ü—Íó‹µ‚ğƒŠƒZƒbƒg
+                    //æ”»æ’ƒå…¥åŠ›çŠ¶æ³ã‚’ãƒªã‚»ãƒƒãƒˆ
                     _ = SInputSystem.Instance.TapAttackTrigger & SInputSystem.Instance.UniqueTrigger & SInputSystem.Instance.HoldAttack;
 
                     combo = 0;

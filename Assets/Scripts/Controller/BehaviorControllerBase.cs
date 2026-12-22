@@ -1,59 +1,31 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
-/// <summary>
-/// ƒXƒe[ƒgƒeƒ“ƒvƒŒ[ƒg
-/// </summary>
-public abstract class StateBase<TController>
+namespace ControllerBace
 {
     /// <summary>
-    /// ƒRƒ“ƒgƒ[ƒ‰[
+    /// ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©ãƒ¼ãƒ†ãƒ³ãƒ—ãƒ¬ãƒ¼ãƒˆ
     /// </summary>
-    protected TController _controller;
-    /// <summary>
-    /// éŒ¾
-    /// </summary>
-    /// <param name="t">ƒRƒ“ƒgƒ[ƒ‰[</param>
-    public StateBase(TController t) => _controller = t;
-
-    /// <summary>
-    /// Ø‚è‘Ö‚¦’¼Œã
-    /// </summary>
-    public virtual void Start() { }
-
-    /// <summary>
-    /// XV
-    /// </summary>
-    public abstract void Update();
-
-    /// <summary>
-    /// Ø‚è‘Ö‚¦’¼‘O
-    /// </summary>
-    public virtual void End() { }
-}
-
-/// <summary>
-/// ƒRƒ“ƒgƒ[ƒ‰[ƒeƒ“ƒvƒŒ[ƒg
-/// </summary>
-public class BehaviorControllerBase<TController, TState> : MonoBehaviour where TState : StateBase<TController>
-{
-    /// <summary>
-    /// Œ»İ‚ÌƒXƒe[ƒg
-    /// </summary>
-    protected TState State { get; private set; }
-
-    protected virtual void Update()
+    public class BehaviorControllerBase<TController, TState> : MonoBehaviour where TState : StateBase<TController>
     {
-        State?.Update();
-    }
+        /// <summary>
+        /// ç¾åœ¨ã®ã‚¹ãƒ†ãƒ¼ãƒˆ
+        /// </summary>
+        protected TState State { get; private set; }
 
-    /// <summary>
-    /// ƒXƒe[ƒg‚ÌØ‚è‘Ö‚¦
-    /// </summary>
-    /// <param name="s">Ø‚è‘Ö‚¦æ‚ÌƒXƒe[ƒg</param>
-    public void ChangeState(TState s)
-    {
-        State?.End();
-        State = s;
-        State?.Start();
+        protected virtual void Update()
+        {
+            State?.Update();
+        }
+
+        /// <summary>
+        /// ã‚¹ãƒ†ãƒ¼ãƒˆã®åˆ‡ã‚Šæ›¿ãˆ
+        /// </summary>
+        /// <param name="s">åˆ‡ã‚Šæ›¿ãˆå…ˆã®ã‚¹ãƒ†ãƒ¼ãƒˆ</param>
+        public void ChangeState(TState s)
+        {
+            State?.End();
+            State = s;
+            State?.Start();
+        }
     }
 }

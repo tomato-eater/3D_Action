@@ -1,3 +1,4 @@
+ï»¿using ControllerBace;
 using Cysharp.Threading.Tasks;
 using Interface;
 using System;
@@ -7,33 +8,26 @@ using UnityEngine.AI;
 
 namespace Enemy
 {
-    /// <summary>
-    /// Enemy‚ÌStateBase
-    /// </summary>
-    public abstract class State : StateBase<EnemyController>
-    {
-        protected State(EnemyController controller) : base(controller) { }
-    }
 
     /// <summary>
-    /// “G‚ÌƒRƒ“ƒgƒ[ƒ‰[
+    /// æ•µã®ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©ãƒ¼
     /// </summary>
-    public class EnemyController : BehaviorControllerBase<EnemyController, State>, IElapsedTime, IDamage
+    public class EnemyController : BehaviorControllerBase<EnemyController, EnemyStateBace>, IElapsedTime, IDamage
     {
         [Header("Parameter")]
         [SerializeField] Transform eyeTrans;
-        [SerializeField, Tooltip("œpœj”ÍˆÍ”{—¦"), Range(0.01f, 1.0f)] float walkArea = 0.75f;
-        [SerializeField, Tooltip("Œ©‚¦‚é‹——£")] float scouting;
-        [SerializeField, Tooltip("õ“G‹–ì")] float angle;
-        [SerializeField, Tooltip("ƒvƒŒƒCƒ„[‘¤‚ÌƒŒƒCƒ„[")] LayerMask _playableMask;
+        [SerializeField, Tooltip("å¾˜å¾Šç¯„å›²å€ç‡"), Range(0.01f, 1.0f)] float walkArea = 0.75f;
+        [SerializeField, Tooltip("è¦‹ãˆã‚‹è·é›¢")] float scouting;
+        [SerializeField, Tooltip("ç´¢æ•µè¦–é‡")] float angle;
+        [SerializeField, Tooltip("ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼å´ã®ãƒ¬ã‚¤ãƒ¤ãƒ¼")] LayerMask _playableMask;
 
         [Header("Refer")]
-        [SerializeField, Tooltip("ƒoƒgƒ‹ƒGƒŠƒA")] BattleArea battleArea;
-        [Tooltip("Še•”ˆÊ")] public TargetPoint[] points;
+        [SerializeField, Tooltip("ãƒãƒˆãƒ«ã‚¨ãƒªã‚¢")] BattleArea battleArea;
+        [Tooltip("å„éƒ¨ä½")] public TargetPoint[] points;
 
         /// <summary>
-        /// •W“I‚Ìî•ñ‚ğŒ©‚é
-        /// playerSide ? Player‘¤ : Enemy‘¤   point@êŠ
+        /// æ¨™çš„ã®æƒ…å ±ã‚’è¦‹ã‚‹
+        /// playerSide ? Playerå´ : Enemyå´   pointã€€å ´æ‰€
         /// </summary>
         public (bool playerSide, TargetPoint point) _target;   
 
@@ -42,30 +36,30 @@ namespace Enemy
         [SerializeField] ActionControllerBase _action;
 
         /// <summary>
-        /// ƒqƒbƒgƒXƒgƒbƒv‚ÌƒLƒƒƒ“ƒZƒ‹ƒg[ƒNƒ“
+        /// ãƒ’ãƒƒãƒˆã‚¹ãƒˆãƒƒãƒ—ã®ã‚­ãƒ£ãƒ³ã‚»ãƒ«ãƒˆãƒ¼ã‚¯ãƒ³
         /// </summary>
         CancellationTokenSource _hitStopToken;
 
         /// <summary>
-        /// “®‚¯‚È‚¢
+        /// å‹•ã‘ãªã„
         /// </summary>
         private bool _stop = false;
 
-        /// <summary> ƒAƒCƒhƒ‹ </summary>
+        /// <summary> ã‚¢ã‚¤ãƒ‰ãƒ« </summary>
         public Idle Idle { get; private set; }
-        /// <summary> œpœj </summary>
+        /// <summary> å¾˜å¾Š </summary>
         public Loiter Loiter { get; private set; }
 
         /// <summary>
-        /// ‘Ò‹@(Œ„)
+        /// å¾…æ©Ÿ(éš™)
         /// </summary>
         public Wait Wait { get; private set; }
         /// <summary>
-        /// s“®‚Ì‘I‘ğEÀs
+        /// è¡Œå‹•ã®é¸æŠãƒ»å®Ÿè¡Œ
         /// </summary>
         public Execution Execution {  get; private set; }
 
-        /// <summary> €–S </summary>
+        /// <summary> æ­»äº¡ </summary>
         public Death Death { get; private set; }
 
 
@@ -73,17 +67,17 @@ namespace Enemy
         public BattleArea Area => battleArea;
         public NavMeshAgent Agent => agent;
         /// <summary>
-        /// í“¬ƒGƒŠƒAŠî€‚Åœpœj‚·‚é‹——£‚ÌÅ‘å”{—¦
+        /// æˆ¦é—˜ã‚¨ãƒªã‚¢åŸºæº–ã§å¾˜å¾Šã™ã‚‹è·é›¢ã®æœ€å¤§å€ç‡
         /// </summary>
         public float WalkArea => walkArea;
 
         /// <summary>
-        /// ƒLƒƒƒ‰ƒNƒ^[ŒÅ—L‚Ì
+        /// ã‚­ãƒ£ãƒ©ã‚¯ã‚¿ãƒ¼å›ºæœ‰ã®
         /// </summary>
         public ActionControllerBase Action => _action;
 
         /// <summary>
-        /// ƒoƒgƒ‹’†‚©‚Ç‚¤‚©
+        /// ãƒãƒˆãƒ«ä¸­ã‹ã©ã†ã‹
         /// </summary>
         private bool _battle = false;
 
@@ -129,9 +123,9 @@ namespace Enemy
         }
 
         /// <summary>
-        /// s“®‘¬“xæ“¾
+        /// è¡Œå‹•é€Ÿåº¦å–å¾—
         /// </summary>
-        /// <returns>“®‚¯‚È‚¢ ? 0 : timeScale </returns>
+        /// <returns>å‹•ã‘ãªã„ ? 0 : timeScale </returns>
         public float ElapsedTime() => _stop ? 0 : Time.deltaTime;
 
         public void BattleChanger(bool battle)
@@ -148,21 +142,21 @@ namespace Enemy
         }
 
         /// <summary>
-        /// “G(Player)‚ğ’T‚·
+        /// æ•µ(Player)ã‚’æ¢ã™
         /// </summary>
-        /// <returns>“G(Player)‚ğ”­Œ©‚µ‚½ ? true : false</returns>
+        /// <returns>æ•µ(Player)ã‚’ç™ºè¦‹ã—ãŸ ? true : false</returns>
         public bool Scouting()
         {
-            //í“¬”ÍˆÍ“à‚É‚¢‚é‚©”»’è
+            //æˆ¦é—˜ç¯„å›²å†…ã«ã„ã‚‹ã‹åˆ¤å®š
             if (!Area.Within) return false;
-            //·‚ğæ“¾
+            //å·®ã‚’å–å¾—
             var diff = Area.playerTarget.transform.position - eyeTrans.position;
             if (diff.magnitude <= scouting)
             {
-                //©g‚©‚ç“G‚Ö‚ÌƒxƒNƒgƒ‹AŠp“x‚ğ’²‚×‚é
+                //è‡ªèº«ã‹ã‚‰æ•µã¸ã®ãƒ™ã‚¯ãƒˆãƒ«ã€è§’åº¦ã‚’èª¿ã¹ã‚‹
                 var forward = Vector3.Scale(eyeTrans.forward, new Vector3(1, 0, 1)).normalized;
                 var eAngle = Vector3.Angle(forward, diff.normalized);
-                //”ÍˆÍ“à‚È‚ç
+                //ç¯„å›²å†…ãªã‚‰
                 if (eAngle < angle * 0.5f)
                 {
                     _target = (true, Area.playerTarget);
@@ -186,21 +180,21 @@ namespace Enemy
 
             _hitStopToken = new();
             HitStop(speed, time).Forget();
-            //”ÍˆÍ“à‚Åõ“G
+            //ç¯„å›²å†…ã§ç´¢æ•µ
 
             Physics.OverlapSphereNonAlloc(transform.position, scouting, _playableColl, _playableMask);
 
             float minDir = float.MaxValue;
             _target.playerSide = true;
 
-            //ŠY“–‚µ‚½“G‚ğô‚¢o‚·
+            //è©²å½“ã—ãŸæ•µã‚’æ´—ã„å‡ºã™
             foreach (var enemy in _playableColl)
             {
                 if (enemy == null) continue;
 
                 if (enemy.TryGetComponent<Playable.ActionControllerBase>(out var t))
                 {
-                    //‹——£‚ğŒvZ@Å’Z‚ğ‘I‘ğ
+                    //è·é›¢ã‚’è¨ˆç®—ã€€æœ€çŸ­ã‚’é¸æŠ
                     var toDir = (enemy.transform.position - transform.position).sqrMagnitude;
                     if (toDir < minDir)
                     {
@@ -216,15 +210,15 @@ namespace Enemy
             }
 
 
-            //‚±‚±‚Å‚Ì‚¯‚¼‚èState‚ÉØ‚è‘Ö‚¦‚½‚è
+            //ã“ã“ã§ã®ã‘ãã‚ŠStateã«åˆ‡ã‚Šæ›¿ãˆãŸã‚Š
         }
 
         public void BlowAway(float damage, Vector3 force)
         {
-            Debug.Log("‚«”ò‚ñ‚¾!");
+            Debug.Log("å¹ãé£›ã‚“ã !");
         }
         /// <summary>
-        /// ƒqƒbƒgƒXƒgƒbƒv’†~
+        /// ãƒ’ãƒƒãƒˆã‚¹ãƒˆãƒƒãƒ—ä¸­æ­¢
         /// </summary>
         private void StopHitStop()
         {
@@ -233,10 +227,10 @@ namespace Enemy
             _hitStopToken = null;
         }
         /// <summary>
-        /// ƒqƒbƒgƒXƒgƒbƒvƒXƒgƒbƒv
+        /// ãƒ’ãƒƒãƒˆã‚¹ãƒˆãƒƒãƒ—ã‚¹ãƒˆãƒƒãƒ—
         /// </summary>
-        /// <param name="stopTime">~‚ß‚éŠÔ</param>
-        /// <param name="token">ƒLƒƒƒ“ƒZƒ‹ƒg[ƒNƒ“</param>
+        /// <param name="stopTime">æ­¢ã‚ã‚‹æ™‚é–“</param>
+        /// <param name="token">ã‚­ãƒ£ãƒ³ã‚»ãƒ«ãƒˆãƒ¼ã‚¯ãƒ³</param>
         /// <returns>void</returns>
         async UniTaskVoid HitStop(float animeSpeed, float stopTime)
         {
@@ -267,7 +261,7 @@ namespace Enemy
 
 
         /// <summary>
-        /// õ“G”ÍˆÍ‚Ì‰Â‹‰»
+        /// ç´¢æ•µç¯„å›²ã®å¯è¦–åŒ–
         /// </summary>
         void OnDrawGizmosSelected()
         {

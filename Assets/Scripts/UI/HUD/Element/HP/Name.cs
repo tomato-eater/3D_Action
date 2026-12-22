@@ -1,18 +1,21 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 
-[RequireComponent(typeof(Text))]
-public class Name : MonoBehaviour
+namespace UI.HUD.HP
 {
-    Text _name;
-
-    private void OnValidate()
+    [RequireComponent(typeof(Text))]
+    public class Name : MonoBehaviour
     {
-        _name = GetComponent<Text>();
-    }
+        Text _name;
 
-    public void SetName(string name)
-    {
-        _name.text = name;
+        private void OnValidate()
+        {
+            _name = GetComponent<Text>();
+        }
+
+        public void SetName(string name)
+        {
+            _name.text = name;
+        }
     }
 }

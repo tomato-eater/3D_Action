@@ -1,21 +1,14 @@
+﻿using ControllerBace;
 using Interface;
 using UnityEngine;
 
 namespace Playable.Player
 {
     /// <summary>
-    /// PlayerのStateBase
-    /// </summary>
-    public abstract class State : StateBase<PlayerController>
-    {
-        protected State(PlayerController controller) : base(controller) { }
-    }
-
-    /// <summary>
     /// プレイヤー操作
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
-    public class PlayerController : BehaviorControllerBase<PlayerController, State>, IElapsedTime, IDamage, IHitAni
+    public class PlayerController : BehaviorControllerBase<PlayerController, PlayerStateBace>, IElapsedTime, IDamage, IHitAni
     {
         [Header("Parameter")]
         [SerializeField] PlayableData charData;
@@ -30,29 +23,49 @@ namespace Playable.Player
         [SerializeField] ActionControllerBase action;
 
 
-        /// <summary> アイドル </summary>
+        /// <summary> 
+        /// アイドル 
+        /// </summary>
         public Idle Idle { get; private set; }
-        /// <summary> 移動 </summary>
+        /// <summary> 
+        /// 移動 
+        /// </summary>
         public Move Move { get; private set; }
-        /// <summary> ジャンプ </summary>
+        /// <summary> 
+        /// ジャンプ 
+        /// </summary>
         public Jump Jump { get; private set; }
-        /// <summary> 落下 </summary>
+        /// <summary> 
+        /// 落下 
+        /// </summary>
         public Fall Fall { get; private set; }
-
-        /// <summary> 接近 </summary>
+        /// <summary> 
+        /// 接近 
+        /// </summary>
         public Approach Approach { get; private set; }
-        /// <summary> 単押し攻撃 </summary>
+        /// <summary> 
+        /// 単押し攻撃 
+        /// </summary>
         public TapAttack TapAttack { get; private set; }
-        /// <summary> 長押し攻撃開始 </summary>
+        /// <summary> 
+        /// 長押し攻撃開始 
+        /// </summary>
         public HoldAttackStart HoldAttackB { get; private set; }
-        /// <summary> 長押し攻撃終了 </summary>
+        /// <summary> 
+        /// 長押し攻撃終了 
+        /// </summary>
         public HoldAttackEnd HoldAttackE { get; private set; }
-        /// <summary> 固有技 </summary>
+        /// <summary> 
+        /// 固有技 
+        /// </summary>
         public Unique Unique { get; private set; }
-
-        /// <summary> 防御 </summary>
+        /// <summary> 
+        /// 防御 
+        /// </summary>
         public Defense Defense { get; private set; }
-        /// <summary> 回避 </summary>
+        /// <summary> 
+        /// 回避 
+        /// </summary>
         public Avoid Avoid { get; private set; }
 
 
@@ -69,11 +82,17 @@ namespace Playable.Player
         /// </summary>
         public Vector3 MoveVector = Vector3.zero;
 
-        /// <summary> キャラクターの共通のパラメーター </summary>
+        /// <summary> 
+        /// キャラクターの共通のパラメーター 
+        /// </summary>
         public PlayableData CharData => charData;
-        /// <summary> キャラクターコントローラー </summary>
+        /// <summary> 
+        /// キャラクターコントローラー 
+        /// </summary>
         public CharacterController Controller => controller;
-        /// <summary> キャラクター固有のパラメーター </summary>
+        /// <summary> 
+        /// キャラクター固有のパラメーター 
+        /// </summary>
         public ActionControllerBase Action => action;
 
         /// <summary>
@@ -249,7 +268,13 @@ namespace Playable.Player
             slowTimer -= Time.unscaledDeltaTime;
         }
 
-
+        /// <summary>
+        /// サブメニューを開くよう
+        /// </summary>
+        public void SubMenu()
+        {
+            //HUDManager.Instance.SubMenuManager
+        }
 
         //------------------------------------------------------------------------------interface
 
@@ -279,6 +304,8 @@ namespace Playable.Player
                 return;
             }
 
+
+
             if (Action.Damage(damage))
             {
                 ChangeState(Dead);
@@ -299,12 +326,6 @@ namespace Playable.Player
         {
             Gizmos.color = Color.yellow;
             Gizmos.DrawSphere(transform.position - new Vector3(0, Controller.radius, 0), Controller.radius);
-        }
-
-
-        public void SubMenu()
-        {
-            Debug.Log("test");
         }
     }
 }

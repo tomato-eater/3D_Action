@@ -1,11 +1,9 @@
-using UnityEngine;
-
-namespace Enemy
+﻿namespace Enemy
 {
     /// <summary>
     /// Enemy逃げられた
     /// </summary>
-    public class Escaped : State
+    public class Escaped : EnemyStateBace
     {
         public Escaped(EnemyController controller) : base(controller) { }
 

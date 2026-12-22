@@ -1,48 +1,48 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 namespace Playable.Player
 {
     /// <summary>
-    /// Player–hŒä
+    /// Playeré˜²å¾¡
     /// </summary>
-    public class Defense : State
+    public class Defense : PlayerStateBace
     {
         public Defense(PlayerController controller) : base(controller) { }
 
         public override void Start()
         {
-            Debug.Log("‚Ú‚¤‚¬‚å");
+            Debug.Log("ã¼ã†ãã‚‡");
         }
 
         public override void Update()
         {
-            //—‰º’†
+            //è½ä¸‹ä¸­
             if (!_controller.IsGround())
             {
                 _controller.ChangeState(_controller.Fall);
                 return;
             }
-            //‰ñ”ğ“ü—ÍŒŸ’m
+            //å›é¿å…¥åŠ›æ¤œçŸ¥
             if (_controller.ChangeAvoid())
             {
                 return;
             }
-            //–hŒä‰ğœ
+            //é˜²å¾¡è§£é™¤
             if (!SInputSystem.Instance.DefenseButton || SGameManager.instance.ActivityMode != ActivityMode.Battle)
             {
                 _controller.ChangeState(_controller.Idle);
                 return;
             }
 
-            //ˆÚ“®
+            //ç§»å‹•
             var moveValue = SInputSystem.Instance.MoveValue;
-            //ˆÚ“®ƒxƒNƒgƒ‹
+            //ç§»å‹•ãƒ™ã‚¯ãƒˆãƒ«
             var forward = _controller.CameraForward();
-            //ˆÚ“®—ÊŒvZ
+            //ç§»å‹•é‡è¨ˆç®—
             _controller.MoveVector = (forward * moveValue.y + _controller.CameraTrans.right * moveValue.x) * _controller.CharData.DefenseSpeed;
-            _controller.MoveVector.y = -0.01f;
+            _controller.MoveVector.y = -2.0f;
 
-            //ˆÚ“®‚Æ‰ñ“](ƒƒbƒNƒIƒ“’†‚È‚çƒƒbƒNƒIƒ“‘ÎÛ‚Ì•ûŒü‚ğŒü‚­)
+            //ç§»å‹•ã¨å›è»¢(ãƒ­ãƒƒã‚¯ã‚ªãƒ³ä¸­ãªã‚‰ãƒ­ãƒƒã‚¯ã‚ªãƒ³å¯¾è±¡ã®æ–¹å‘ã‚’å‘ã)
             _controller.MoveAndRotate(_controller.target ? _controller.target.transform.position - _controller.transform.position : Vector3.zero);
         }
     }

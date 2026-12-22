@@ -1,11 +1,11 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 namespace Playable.Player
 {
     /// <summary>
-    /// Player’·‰Ÿ‚µUŒ‚I—¹
+    /// Playeré•·æŠ¼ã—æ”»æ’ƒçµ‚äº†
     /// </summary>
-    public class HoldAttackEnd : State
+    public class HoldAttackEnd : PlayerStateBace
     {
         public HoldAttackEnd(PlayerController controller) : base(controller) { }
 
@@ -23,19 +23,19 @@ namespace Playable.Player
         {
             if (_controller.target)
             {
-                //©•ª‚ÌÀ•W
+                //è‡ªåˆ†ã®åº§æ¨™
                 var myPos = _controller.Action.AttackPoint.transform.position;
-                //–Ú“I’n(ƒ^[ƒQƒbƒg‚ÌÀ•W)‚ÌÀ•W
+                //ç›®çš„åœ°(ã‚¿ãƒ¼ã‚²ãƒƒãƒˆã®åº§æ¨™)ã®åº§æ¨™
                 var enemyPos = _controller.target.transform.position;
 
-                //‰ñ“]•ûŒüŒvZ
+                //å›è»¢æ–¹å‘è¨ˆç®—
                 var moveVector = (enemyPos - myPos).normalized;
 
                 _controller.MoveAndRotate(moveVector, 2.5f);
             }
 
 
-            //ƒAƒjƒ[ƒVƒ‡ƒ“‚ÌŒo‰ßŠ„‡E‘Î‰
+            //ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®çµŒéå‰²åˆãƒ»å¯¾å¿œ
             if (!endAni)
                 endAni = _controller.Action.GetTransferAnime;
 

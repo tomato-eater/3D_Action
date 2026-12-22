@@ -1,10 +1,10 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 
 public enum ActivityMode
 {
-    Explore, // ’Tõƒ‚[ƒh
-    Battle   // í“¬ƒ‚[ƒh
+    Explore, // æ¢ç´¢ãƒ¢ãƒ¼ãƒ‰
+    Battle   // æˆ¦é—˜ãƒ¢ãƒ¼ãƒ‰
 }
 
 public class SGameManager : MonoBehaviour
@@ -12,6 +12,11 @@ public class SGameManager : MonoBehaviour
     public static SGameManager instance;
 
     public ActivityMode ActivityMode {  get; private set; } = ActivityMode.Explore;
+
+    /// <summary>
+    /// ä»®ã®æ“ä½œæ–¹æ³•è¡¨ç¤º
+    /// </summary>
+    private UI.HUD.InputHintManager hintUITest;
 
     private void Awake()
     {
@@ -23,9 +28,12 @@ public class SGameManager : MonoBehaviour
 
         instance = this;
         DontDestroyOnLoad(gameObject);
+
+        hintUITest = FindAnyObjectByType<UI.HUD.InputHintManager>();
+        hintUITest.ChangeHint(true);
     }
     /// <summary>
-    /// ƒQ[ƒ€I—¹AÀs
+    /// ã‚²ãƒ¼ãƒ çµ‚äº†æ™‚ã€å®Ÿè¡Œ
     /// </summary>
     private void OnApplicationQuit()
     {
@@ -39,23 +47,27 @@ public class SGameManager : MonoBehaviour
 
 
     /// <summary>
-    /// ’Tõ‚É“ü‚Á‚½
+    /// æ¢ç´¢ã«å…¥ã£ãŸ
     /// </summary>
     public void StartExploreMode()
     {
         if (ActivityMode == ActivityMode.Explore) return;
 
         ActivityMode = ActivityMode.Explore;
+        hintUITest.ChangeHint(true);
+
     }
 
     /// <summary>
-    /// í“¬‚É“ü‚Á‚½
+    /// æˆ¦é—˜ã«å…¥ã£ãŸ
     /// </summary>
     public void StartBattleMode()
     {
         if (ActivityMode == ActivityMode.Battle) return;
 
         ActivityMode = ActivityMode.Battle;
+        hintUITest.ChangeHint(false);
+
     }
 
 
